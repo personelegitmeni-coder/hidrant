@@ -63,13 +63,6 @@
           Yerel / Demo Mod • 0 kayıt
         </p>
       </div>
-
-      <div class="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          onclick="syncFromSheet()"
-          class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white shadow-sm cursor-pointer"
-        >
           Sheet Yenile
         </button>
         <button
