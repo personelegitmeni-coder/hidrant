@@ -33,7 +33,7 @@
       box-shadow: 0 2px 6px rgba(185, 28, 28, 0.25);
     }
     header h1 {
-      font-size: 14px;
+      font-size: 11px;
       font-weight: 800;
       letter-spacing: 0.2px;
       line-height: 1.35;
