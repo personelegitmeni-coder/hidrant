@@ -241,7 +241,7 @@
 
     <div class="card" id="nearbyCard" style="display:none;">
         <div class="card-title">
-            <span><i class="fas fa-radar"></i> Mevcut Konumunuza En Yakın Noktalar (3 KM Çapı)</span>
+            <span><i class="fas fa-radar"></i> Mevcut Konum ve Hidrantlar (3 KM Çapı)</span>
             <span id="nearbyCount" class="badge bg-bakim">0 Nokta</span>
         </div>
         <div class="nearby-list" id="nearbyList"></div>
@@ -250,7 +250,7 @@
     <div class="card">
         <div class="card-title">
             <span><i class="fas fa-plus-circle"></i> Yeni Hidrant / Acil Dolum Kaydı</span>
-            <button type="button" class="btn btn-green btn-sm" onclick="fillFormLocation()"><i class="fas fa-map-pin"></i> Mevcut Konumumu Forma Aktar</button>
+            <button type="button" class="btn btn-green btn-sm" onclick="fillFormLocation()"><i class="fas fa-map-pin"></i> Hidrant Konumun Ekle</button>
         </div>
         <form id="kayitForm">
             <div class="form-grid">
@@ -292,7 +292,7 @@
                 </div>
             </div>
             <div style="margin-top: 14px; text-align: right;">
-                <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Google Sheets'e Kaydet</button>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> KAYDET</button>
             </div>
         </form>
     </div>
@@ -336,7 +336,7 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwV8y9_mhwokkFiKFkrRB8UFlqFmyLm4wVYlCpW1h4jK0h5s8msy3Dcgtq0HiBc1nuSHA/exec";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwRK4rq35Gvrd3uj5oqHacZzkDGo6RgkDgznB3lpVUZjgDCX51HJZZXb9GM1iq2AoOR_Q/exec";
 
     let allRecords = [];
     let currentFilteredRecords = [];
