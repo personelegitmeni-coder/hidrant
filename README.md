@@ -1,5 +1,3 @@
-<html lang="tr">
-<head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>A Vardiyası İtfaiye Hidrant Takip Ekranı</title>
@@ -15,24 +13,23 @@
   --border: #e2e8f0;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
-body { background-color: var(--bg); color: var(--text); padding-bottom: 40px; }
+html, body { width: 100%; max-width: 100%; overflow-x: hidden; background-color: var(--bg); color: var(--text); padding-bottom: 32px; }
 
 header {
+  width: 100%;
   background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-  color: white;
+  color: #ffffff;
   padding: 14px 16px;
   text-align: center;
   box-shadow: 0 2px 10px rgba(0,0,0,0.15);
-  position: sticky;
-  top: 0;
-  z-index: 1000;
 }
-header h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.4px; }
-header p { font-size: 0.78rem; opacity: 0.92; margin-top: 3px; }
+header h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.4px; color: #ffffff; }
+header p { font-size: 0.78rem; opacity: 0.95; margin-top: 3px; color: #ffffff; }
 
-.container { max-width: 1240px; margin: 14px auto; padding: 0 10px; display: grid; gap: 14px; }
+.container { width: 100%; max-width: 1240px; margin: 14px auto; padding: 0 10px; display: grid; gap: 14px; }
 
 .card {
+  width: 100%;
   background: var(--card);
   border-radius: 12px;
   padding: 14px;
@@ -211,8 +208,6 @@ tr:hover { background: #f8fafc; }
   #kayitForm button[type="submit"] { width: 100%; }
 }
 </style>
-</head>
-<body>
 
 <div id="loader"><i class="fas fa-spinner fa-spin fa-2x" style="margin-bottom:10px;"></i> İşlem Yapılıyor...</div>
 
@@ -579,10 +574,7 @@ function printRecordsPdf() {
     return;
   }
 
-  printWin.document.write(`<!DOCTYPE html>
-<html lang="tr">
-<head>
-<meta charset="UTF-8">
+  printWin.document.write(`
 <title>A Vardiyası Hidrant ve Dolum Kayıt Raporu</title>
 <style>
 @page { size: A4 landscape; margin: 12mm; }
@@ -620,8 +612,6 @@ tr:nth-child(even) { background: #f8fafc; }
 }
 @media print { .no-print { display: none; } }
 </style>
-</head>
-<body>
 <div class="no-print">
   <button onclick="window.print()">PDF Kaydet / Yazdır</button>
 </div>
@@ -652,9 +642,7 @@ tr:nth-child(even) { background: #f8fafc; }
     </tr>
   </thead>
   <tbody>${rowsHtml}</tbody>
-</table>
-</body>
-</html>`);
+</table>`);
   printWin.document.close();
   printWin.focus();
   setTimeout(() => {
@@ -878,6 +866,3 @@ window.onload = async () => {
   getUserLocation(false);
 };
 </script>
-
-</body>
-</html>
