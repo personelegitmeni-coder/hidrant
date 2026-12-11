@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>A Vardiyası İtfaiye Hidrant Takip Ekranı</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
@@ -15,35 +15,35 @@
             --text: #1e293b;
             --border: #e2e8f0;
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
         body { background-color: var(--bg); color: var(--text); padding-bottom: 40px; }
 
         header {
             background: linear-gradient(135deg, var(--primary), var(--primary-dark));
             color: white;
-            padding: 16px 20px;
+            padding: 14px 16px;
             text-align: center;
             box-shadow: 0 2px 10px rgba(0,0,0,0.15);
             position: sticky;
             top: 0;
             z-index: 1000;
         }
-        header h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: 0.5px; }
-        header p { font-size: 0.8rem; opacity: 0.92; margin-top: 4px; }
+        header h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.4px; }
+        header p { font-size: 0.78rem; opacity: 0.92; margin-top: 3px; }
 
-        .container { max-width: 1240px; margin: 16px auto; padding: 0 12px; display: grid; gap: 16px; }
+        .container { max-width: 1240px; margin: 14px auto; padding: 0 10px; display: grid; gap: 14px; }
 
         .card {
             background: var(--card);
             border-radius: 12px;
-            padding: 16px;
+            padding: 14px;
             box-shadow: 0 2px 8px rgba(0,0,0,0.06);
             border: 1px solid var(--border);
         }
         .card-title {
-            font-size: 1.05rem;
+            font-size: 1.02rem;
             font-weight: 700;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
             padding-bottom: 8px;
             border-bottom: 2px solid var(--bg);
             display: flex;
@@ -55,7 +55,7 @@
         }
         .title-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
-        #map { height: 410px; width: 100%; border-radius: 8px; z-index: 1; border: 1px solid #cbd5e1; }
+        #map { height: 390px; width: 100%; border-radius: 8px; z-index: 1; border: 1px solid #cbd5e1; }
         .map-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; justify-content: space-between; align-items: center; }
         .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.82rem; font-weight: 600; }
         .legend span { display: flex; align-items: center; gap: 5px; }
@@ -70,9 +70,11 @@
             cursor: pointer;
             display: inline-flex;
             align-items: center;
+            justify-content: center;
             gap: 6px;
             transition: 0.2s;
             text-decoration: none;
+            min-height: 36px;
         }
         .btn-primary { background: var(--primary); color: white; }
         .btn-primary:hover { background: var(--primary-dark); }
@@ -84,7 +86,7 @@
         .btn-danger:hover { background: #b91c1c; }
         .btn-dark { background: #334155; color: white; }
         .btn-dark:hover { background: #1e293b; }
-        .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+        .btn-sm { padding: 6px 10px; font-size: 0.8rem; min-height: 32px; }
 
         .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
         .form-group { display: flex; flex-direction: column; gap: 5px; }
@@ -93,7 +95,7 @@
             padding: 9px 10px;
             border: 1px solid #cbd5e1;
             border-radius: 8px;
-            font-size: 0.9rem;
+            font-size: 0.92rem;
             background: #f8fafc;
         }
         .form-group input:focus, .form-group select:focus { outline: none; border-color: var(--primary); background: #fff; }
@@ -102,14 +104,14 @@
             border: 1px solid #cbd5e1;
             border-radius: 8px;
             padding: 10px;
-            max-height: 140px;
+            max-height: 145px;
             overflow-y: auto;
             background: #f8fafc;
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
             gap: 8px;
         }
-        .multi-select-item { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; cursor: pointer; }
+        .multi-select-item { display: flex; align-items: center; gap: 6px; font-size: 0.86rem; cursor: pointer; }
 
         .nearby-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
         .nearby-item {
@@ -129,13 +131,13 @@
             padding: 8px 12px;
             border: 1px solid #cbd5e1;
             border-radius: 8px;
-            font-size: 0.85rem;
+            font-size: 0.88rem;
             flex: 1;
             min-width: 160px;
             background: #fff;
         }
 
-        .table-responsive { overflow-x: auto; }
+        .table-responsive { overflow-x: auto; -webkit-overflow-scrolling: touch; }
         table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
         th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #e2e8f0; white-space: nowrap; }
         th { background: #f1f5f9; font-weight: 700; color: #334155; }
@@ -162,7 +164,6 @@
             color: var(--primary);
         }
 
-        /* Silme Şifre Modalı */
         #deleteModal {
             position: fixed;
             inset: 0;
@@ -189,20 +190,33 @@
             padding: 10px 12px;
             border: 1px solid #cbd5e1;
             border-radius: 8px;
-            font-size: 1rem;
+            font-size: 16px;
             text-align: center;
             letter-spacing: 3px;
             margin-bottom: 14px;
         }
         .modal-actions { display: flex; gap: 8px; justify-content: center; }
         .modal-actions .btn { flex: 1; justify-content: center; }
+
+        @media (max-width: 768px) {
+            header h1 { font-size: 1.02rem; }
+            header p { font-size: 0.74rem; }
+            #map { height: 310px; }
+            .form-grid { grid-template-columns: 1fr; }
+            .multi-select-box { grid-template-columns: 1fr 1fr; max-height: 160px; }
+            .form-group input,
+            .form-group select,
+            .filters input,
+            .filters select { font-size: 16px; padding: 10px 12px; }
+            .title-actions { width: 100%; justify-content: flex-start; }
+            #kayitForm button[type="submit"] { width: 100%; }
+        }
     </style>
 </head>
 <body>
 
 <div id="loader"><i class="fas fa-spinner fa-spin fa-2x" style="margin-bottom:10px;"></i> İşlem Yapılıyor...</div>
 
-<!-- Kayıt Silme Şifre Penceresi -->
 <div id="deleteModal">
     <div class="modal-box">
         <h3><i class="fas fa-trash-alt"></i> Kayıt Silme Onayı</h3>
@@ -241,7 +255,7 @@
 
     <div class="card" id="nearbyCard" style="display:none;">
         <div class="card-title">
-            <span><i class="fas fa-radar"></i> Mevcut Konum ve Hidrantlar (3 KM Çapı)</span>
+            <span><i class="fas fa-radar"></i> Mevcut Konumunuza En Yakın Noktalar (3 KM Çapı)</span>
             <span id="nearbyCount" class="badge bg-bakim">0 Nokta</span>
         </div>
         <div class="nearby-list" id="nearbyList"></div>
@@ -250,7 +264,7 @@
     <div class="card">
         <div class="card-title">
             <span><i class="fas fa-plus-circle"></i> Yeni Hidrant / Acil Dolum Kaydı</span>
-            <button type="button" class="btn btn-green btn-sm" onclick="fillFormLocation()"><i class="fas fa-map-pin"></i> Hidrant Konumun Ekle</button>
+            <button type="button" class="btn btn-green btn-sm" onclick="fillFormLocation()"><i class="fas fa-map-pin"></i> Mevcut Konumumu Forma Aktar</button>
         </div>
         <form id="kayitForm">
             <div class="form-grid">
@@ -292,7 +306,7 @@
                 </div>
             </div>
             <div style="margin-top: 14px; text-align: right;">
-                <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> KAYDET</button>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Google Sheets'e Kaydet</button>
             </div>
         </form>
     </div>
@@ -336,7 +350,7 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwRK4rq35Gvrd3uj5oqHacZzkDGo6RgkDgznB3lpVUZjgDCX51HJZZXb9GM1iq2AoOR_Q/exec";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzRsyrKap5Jm9l0iFFxV333keuaD0--DNeAMjnOWgAf-rkZq7awBTA-ZAnnmQw9cwEHUg/exec";
 
     let allRecords = [];
     let currentFilteredRecords = [];
@@ -348,7 +362,7 @@
     function initMap() {
         map = L.map('map').setView([37.025, 35.485], 13);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '© OpenStreetMap'
+            attribution: '&copy; OpenStreetMap'
         }).addTo(map);
         markersLayer = L.layerGroup().addTo(map);
 
@@ -529,7 +543,6 @@
         });
     }
 
-    // Düzenli PDF / Yazdır Görünümü Aç
     function printRecordsPdf() {
         const records = currentFilteredRecords.length > 0 || document.getElementById("searchInput").value.trim() || document.getElementById("filterBolge").value || document.getElementById("filterDurum").value
             ? currentFilteredRecords
