@@ -33,7 +33,7 @@
       box-shadow: 0 2px 6px rgba(185, 28, 28, 0.25);
     }
     header h1 {
-      font-size: 11px;
+      font-size: 14px;
       font-weight: 800;
       letter-spacing: 0.2px;
       line-height: 1.35;
@@ -427,6 +427,16 @@
       return `${dd}.${mm}.${yyyy} - ${hh}:${min}`;
     }
 
+    function parseRecordDate(str) {
+      if (!str) return 0;
+      const m = String(str).match(/(\d{1,2})\.(\d{1,2})\.(\d{4})\s*-\s*(\d{1,2}):(\d{1,2})/);
+      if (m) {
+        return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]), Number(m[4]), Number(m[5])).getTime();
+      }
+      const parsed = Date.parse(str);
+      return isNaN(parsed) ? 0 : parsed;
+    }
+
     function initMap() {
       map = L.map("map").setView([36.995, 35.435], 13);
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -809,16 +819,22 @@
       const fDurum = document.getElementById("filterDurum").value;
       const fTur = document.getElementById("filterTur").value;
 
-      return records.filter(r => {
-        if (fBolge && r["BÖLGE"] !== fBolge) return false;
-        if (fDurum && r["DURUM"] !== fDurum) return false;
-        if (fTur && r["TÜR"] !== fTur) return false;
-        if (q) {
-          const hay = Object.values(r).join(" ").toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      });
+      return records
+        .filter(r => {
+          if (fBolge && r["BÖLGE"] !== fBolge) return false;
+          if (fDurum && r["DURUM"] !== fDurum) return false;
+          if (fTur && r["TÜR"] !== fTur) return false;
+          if (q) {
+            const hay = Object.values(r).join(" ").toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => {
+          const rowDiff = (Number(b._rowIndex) || 0) - (Number(a._rowIndex) || 0);
+          if (rowDiff !== 0) return rowDiff;
+          return parseRecordDate(b["SAAT/TARİH"]) - parseRecordDate(a["SAAT/TARİH"]);
+        });
     }
 
     function clearFilters() {
