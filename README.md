@@ -77,7 +77,7 @@
           onclick="openSetupModal()"
           class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 cursor-pointer"
         >
-          Apps Script Kodi &amp; Kurulum
+        
         </button>
       </div>
     </div>
