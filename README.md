@@ -63,7 +63,8 @@
           Yerel / Demo Mod • 0 kayıt
         </p>
       </div>
-          Sheet Yenile
+         <button> 
+           Sheet Yenile
         </button>
         <button
           type="button"
