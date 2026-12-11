@@ -3,393 +3,411 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AOSB HİDRANT KONTROL TAKİP EKRANI-MURAT ORTAÇ</title>
-
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Inter Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
-  <!-- Leaflet CSS & JS -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
-  <!-- SheetJS (Excel .xlsx Export) & jsPDF + AutoTable (PDF Export) -->
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
-
   <style>
-    body {
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
       font-family: 'Inter', sans-serif;
     }
 
     #map {
-      height: 440px;
+      height: 430px;
       width: 100%;
       z-index: 1;
     }
 
     @media (max-width: 640px) {
       #map {
-        height: 340px;
+        height: 240px;
+      }
+
+      .mobile-compact-card {
+        padding: 7px 8px !important;
+        gap: 4px !important;
+        border-radius: 10px !important;
+      }
+
+      .mobile-compact-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px;
+        min-width: 0;
+      }
+
+      .mobile-compact-meta {
+        font-size: 11px !important;
+        line-height: 1.25 !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .mobile-action-btn {
+        padding: 4px 7px !important;
+        font-size: 11px !important;
+        line-height: 1.15 !important;
+        border-radius: 7px !important;
+        white-space: nowrap;
       }
     }
 
     .custom-pin {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.45);
       display: flex;
       align-items: center;
       justify-content: center;
-      border-radius: 9999px;
-      border: 3px solid #ffffff;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.35);
       color: #ffffff;
-      font-weight: 800;
       font-size: 11px;
-      line-height: 1;
-      transition: transform 0.15s ease;
+      font-weight: 800;
     }
 
-    .custom-pin:hover {
-      transform: scale(1.12);
-    }
-
-    .user-location-pin {
-      width: 18px;
-      height: 18px;
+    .user-pin {
+      width: 20px;
+      height: 20px;
       border-radius: 9999px;
-      background: #0ea5e9;
+      background: #2563eb;
       border: 3px solid #ffffff;
-      box-shadow: 0 0 0 6px rgba(14, 165, 233, 0.25), 0 3px 8px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 0 0 5px rgba(37, 99, 235, 0.25);
     }
 
-    /* Custom scrollbar for dropdowns & tables */
     .thin-scroll::-webkit-scrollbar {
       width: 6px;
       height: 6px;
     }
+
     .thin-scroll::-webkit-scrollbar-thumb {
       background: #cbd5e1;
       border-radius: 9999px;
     }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      #map {
+        height: 280px !important;
+      }
+    }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col">
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
 
-  <!-- Üst Başlık ve Hızlı Aksiyonlar -->
-  <header class="bg-slate-900 text-white shadow-lg border-b border-slate-800 sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-      <div class="flex items-start sm:items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-red-600 flex items-center justify-center shrink-0 shadow-md">
-          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c2.5 3.6 6 7.4 6 11.2a6 6 0 11-12 0C6 10.4 9.5 6.6 12 3z" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 14.5h5M12 12v5" />
-          </svg>
-        </div>
-        <div>
-          <h1 class="text-base sm:text-xl font-extrabold tracking-tight uppercase leading-snug">
+  <!-- Üst Başlık ve Senkronizasyon Çubuğu -->
+  <header class="bg-slate-900 text-white shadow-md border-b border-slate-800 no-print">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 class="text-sm sm:text-lg lg:text-xl font-extrabold tracking-tight text-white">
             AOSB HİDRANT KONTROL TAKİP EKRANI-MURAT ORTAÇ
           </h1>
-          <div class="flex flex-wrap items-center gap-2 mt-1 text-xs text-slate-300">
-            <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30 font-medium">
-              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-              Demo Modu (Sheet Bağlanmadı)
-            </span>
-            <span id="lastSyncText" class="text-slate-400"></span>
-          </div>
+          <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/30">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            Bağlanıyor...
+          </span>
         </div>
+        <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5 truncate">
+          Hidrant &amp; Acil Dolum İtasyonu Saha Takip • Canlı Saat: <span id="liveClockDisplay" class="text-slate-200 font-semibold">--.--.---- - --:--</span>
+        </p>
       </div>
 
-      <!-- Sağ Buton Grubu: Yenile, PDF, Excel, Sheet Ayarları -->
-      <div class="flex flex-wrap items-center gap-2">
-        <button id="btnRefresh" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs sm:text-sm font-semibold border border-slate-700 transition cursor-pointer">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
-          Yenile
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button id="btnLocateMe" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition cursor-pointer">
+          <span>📍</span>
+          <span>Mevcut Konumum</span>
         </button>
 
-        <button id="btnExportPdf" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-          </svg>
-          PDF Çıktı
+        <button id="btnRefreshSync" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-semibold border border-slate-700 transition cursor-pointer">
+          <span>🔄</span>
+          <span>Sheet Yenile</span>
         </button>
 
-        <button id="btnExportExcel" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-          </svg>
-          Excel Çıktı
+        <button id="btnExportPdf" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-700 hover:bg-rose-600 text-white text-xs font-semibold transition cursor-pointer">
+          <span>📄</span>
+          <span>PDF</span>
         </button>
 
-        <button id="btnOpenSettings" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-          </svg>
-          Sheet Bağlantısı
+        <button id="btnExportExcel" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold transition cursor-pointer">
+          <span>📊</span>
+          <span>Excel</span>
+        </button>
+
+        <button id="btnToggleSheetConfig" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700 transition cursor-pointer">
+          <span>⚙️</span>
+          <span>Sheet URL</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Opsiyonel Google Sheet Web App URL Paneli -->
+    <div id="sheetConfigPanel" class="hidden bg-slate-800/95 border-t border-slate-700 px-3 sm:px-6 py-3">
+      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-stretch sm:items-end gap-2.5">
+        <div class="flex-1 min-w-0">
+          <label for="scriptUrlInput" class="block text-[11px] font-semibold text-slate-300 mb-1">
+            Google Apps Script Web Uygulaması URL
+          </label>
+          <input id="scriptUrlInput" type="url" class="w-full rounded-xl bg-slate-900 border border-slate-600 focus:border-sky-400 px-3 py-2 text-xs text-white outline-none" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+        <button id="btnSaveScriptUrl" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition cursor-pointer">
+          Kaydet ve Senkronize Et
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Bildirim Kutusu (alert yerine kullanılır) -->
-  <div id="toastBanner" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 pt-4">
-    <div id="toastBox" class="rounded-2xl px-4 py-3 text-sm font-medium flex items-center justify-between gap-3 shadow-sm border">
-      <span id="toastMessage"></span>
-      <button id="btnCloseToast" type="button" class="text-current opacity-70 hover:opacity-100 font-bold px-1 cursor-pointer">✕</button>
+  <!-- Bildirim / Durum Mesaj Kutusu -->
+  <div id="alertBanner" class="hidden max-w-7xl w-full mx-auto px-3 sm:px-6 pt-3 no-print">
+    <div id="alertBannerBox" class="rounded-xl px-4 py-2.5 text-xs sm:text-sm font-medium flex items-center justify-between gap-3 border">
+      <span id="alertBannerText"></span>
+      <button id="btnCloseAlert" type="button" class="text-xs font-bold opacity-75 hover:opacity-100 cursor-pointer">✕</button>
     </div>
   </div>
 
   <!-- Ana İçerik -->
-  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 flex-1">
+  <main class="max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 space-y-5 flex-1">
 
-    <!-- Özet Kartlar -->
-    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
-        <div class="text-xs font-semibold text-slate-500 uppercase">Toplam Kayıt</div>
-        <div id="statTotal" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+    <!-- Özet Kartları -->
+    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
+      <div class="bg-white rounded-2xl p-3 sm:p-3.5 shadow-sm border border-slate-200/80">
+        <div class="text-[11px] font-semibold text-slate-500 uppercase">Toplam Kayıt</div>
+        <div id="statTotal" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">0</div>
       </div>
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-emerald-200">
-        <div class="text-xs font-semibold text-emerald-700 uppercase flex items-center gap-1.5">
-          <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>Faal
-        </div>
-        <div id="statFaal" class="text-2xl font-extrabold text-emerald-700 mt-1">0</div>
+      <div class="bg-white rounded-2xl p-3 sm:p-3.5 shadow-sm border border-emerald-200/80">
+        <div class="text-[11px] font-semibold text-emerald-700 uppercase">Faal</div>
+        <div id="statFaal" class="text-xl sm:text-2xl font-extrabold text-emerald-600 mt-0.5">0</div>
       </div>
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-red-200">
-        <div class="text-xs font-semibold text-red-700 uppercase flex items-center gap-1.5">
-          <span class="w-2.5 h-2.5 rounded-full bg-red-600"></span>Gayrifaal
-        </div>
-        <div id="statGayrifaal" class="text-2xl font-extrabold text-red-700 mt-1">0</div>
+      <div class="bg-white rounded-2xl p-3 sm:p-3.5 shadow-sm border border-red-200/80">
+        <div class="text-[11px] font-semibold text-red-700 uppercase">Gayrifaal</div>
+        <div id="statGayrifaal" class="text-xl sm:text-2xl font-extrabold text-red-600 mt-0.5">0</div>
       </div>
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-orange-200">
-        <div class="text-xs font-semibold text-orange-700 uppercase flex items-center gap-1.5">
-          <span class="w-2.5 h-2.5 rounded-full bg-orange-600"></span>Peyzaj
-        </div>
-        <div id="statPeyzaj" class="text-2xl font-extrabold text-orange-700 mt-1">0</div>
+      <div class="bg-white rounded-2xl p-3 sm:p-3.5 shadow-sm border border-orange-200/80">
+        <div class="text-[11px] font-semibold text-orange-700 uppercase">Peyzaj</div>
+        <div id="statPeyzaj" class="text-xl sm:text-2xl font-extrabold text-orange-500 mt-0.5">0</div>
       </div>
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-blue-200 col-span-2 sm:col-span-1">
-        <div class="text-xs font-semibold text-blue-700 uppercase flex items-center gap-1.5">
-          <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>Bakım Gerekli
-        </div>
-        <div id="statBakim" class="text-2xl font-extrabold text-blue-700 mt-1">0</div>
+      <div class="bg-white rounded-2xl p-3 sm:p-3.5 shadow-sm border border-blue-200/80">
+        <div class="text-[11px] font-semibold text-blue-700 uppercase">Bakım Gerekli</div>
+        <div id="statBakim" class="text-xl sm:text-2xl font-extrabold text-blue-600 mt-0.5">0</div>
+      </div>
+      <div class="bg-white rounded-2xl p-3 sm:p-3.5 shadow-sm border border-sky-200/80">
+        <div class="text-[11px] font-semibold text-sky-700 uppercase">3 km Yakın</div>
+        <div id="statNearby" class="text-xl sm:text-2xl font-extrabold text-sky-600 mt-0.5">0</div>
       </div>
     </section>
 
-    <!-- Kayıt Formu ve Canlı Harita Grid -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <!-- Üst Grid: Kayıt Formu + Harita & 3 km Yakın Liste -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
-      <!-- Sol Kolon: Hidrant / Acil Dolum Kayıt Formu -->
-      <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
-        <div class="flex items-center justify-between gap-2 pb-4 mb-4 border-b border-slate-100">
+      <!-- Sol Kolon: Hidrant Kayıt Formu -->
+      <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200/90 p-3.5 sm:p-5 no-print">
+        <div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
           <div>
-            <h2 id="formTitle" class="text-lg font-bold text-slate-900">Yeni Kayıt Oluştur</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Bölge seçildiğinde sıra numarası ve konum otomatik ayarlanır.</p>
+            <h2 id="formTitle" class="text-base sm:text-lg font-extrabold text-slate-900">Yeni Hidrant / İstasyon Kaydı</h2>
+            <p class="text-[11px] sm:text-xs text-slate-500">Bölge seçildiğinde Sıra No otomatik üretilir; tarih/saat kayıtta eklenir.</p>
           </div>
-          <button id="btnCancelEdit" type="button" class="hidden px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer">
+          <button id="btnCancelEdit" type="button" class="hidden px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold transition cursor-pointer">
             Düzenlemeyi İptal Et
           </button>
         </div>
 
-        <form id="hydrantForm" class="space-y-4">
-          <input type="hidden" id="editingOriginalSiraNo" value="" />
-
-          <!-- BÖLGE ve SIRA NO -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <form id="hydrantForm" class="space-y-3" novalidate>
+          <!-- SIRA NO & BÖLGE -->
+          <div class="grid grid-cols-2 gap-2.5">
             <div>
-              <label for="fBolge" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">BÖLGE *</label>
-              <select id="fBolge" required class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-sky-500 focus:ring-2 focus:ring-sky-200 px-3.5 py-2.5 text-sm font-medium outline-none transition">
+              <label for="fieldSiraNo" class="block text-xs font-bold text-slate-700 mb-1">SIRA NO (Otomatik)</label>
+              <input id="fieldSiraNo" name="SIRA NO" type="text" readonly class="w-full rounded-xl border border-slate-200 bg-slate-100 px-3 py-2 text-xs sm:text-sm font-extrabold text-slate-900 outline-none" placeholder="Bölge seçin..." />
+            </div>
+
+            <div>
+              <label for="fieldBolge" class="block text-xs font-bold text-slate-700 mb-1">BÖLGE *</label>
+              <select id="fieldBolge" name="BÖLGE" required class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-sky-500 px-2.5 py-2 text-xs sm:text-sm outline-none">
                 <option value="">Bölge Seçiniz</option>
               </select>
             </div>
-
-            <div>
-              <label for="fSiraNo" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">SIRA NO (Otomatik)</label>
-              <input id="fSiraNo" type="text" readonly class="w-full rounded-xl border border-slate-200 bg-slate-100 text-slate-800 font-bold px-3.5 py-2.5 text-sm outline-none cursor-not-allowed" placeholder="Bölge seçin..." />
-            </div>
           </div>
 
-          <!-- KONUM ve Mevcut Konum Butonu -->
+          <!-- KONUM -->
           <div>
-            <div class="flex items-center justify-between gap-2 mb-1.5">
-              <label for="fKonum" class="block text-xs font-bold text-slate-700 uppercase">KONUM (Enlem, Boylam) *</label>
-              <button id="btnGetLocation" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-semibold transition cursor-pointer">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                </svg>
-                Mevcut Konumumu Çek
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <label for="fieldKonum" class="block text-xs font-bold text-slate-700">KONUM (Enlem, Boylam) *</label>
+              <button id="btnFillFormLocation" type="button" class="text-[11px] font-bold text-sky-700 hover:text-sky-600 underline cursor-pointer">
+                📍 Konumu Otomatik Çek
               </button>
             </div>
-            <input id="fKonum" type="text" required class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-sky-500 focus:ring-2 focus:ring-sky-200 px-3.5 py-2.5 text-sm font-mono outline-none transition" placeholder="37.041200, 36.245100" />
-            <p class="text-[11px] text-slate-500 mt-1">Haritaya tıklayarak da konum seçebilirsiniz.</p>
+            <input id="fieldKonum" name="KONUM" type="text" required class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-sky-500 px-3 py-2 text-xs sm:text-sm outline-none" placeholder="Örn: 37.074200, 36.247600 veya haritaya tıklayın" />
           </div>
 
           <!-- ADRES -->
           <div>
-            <label for="fAdres" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">ADRES *</label>
-            <input id="fAdres" type="text" required class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-sky-500 focus:ring-2 focus:ring-sky-200 px-3.5 py-2.5 text-sm outline-none transition" placeholder="Cadde / Sokak / Parsel bilgisi" />
+            <label for="fieldAdres" class="block text-xs font-bold text-slate-700 mb-1">ADRES *</label>
+            <input id="fieldAdres" name="ADRES" type="text" required class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-sky-500 px-3 py-2 text-xs sm:text-sm outline-none" placeholder="Cadde, sokak, parsel veya tesis bilgisi" />
           </div>
 
-          <!-- TÜR ve DURUM -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <!-- TÜR & DURUM -->
+          <div class="grid grid-cols-2 gap-2.5">
             <div>
-              <label for="fTur" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">TÜR *</label>
-              <select id="fTur" required class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-sky-500 focus:ring-2 focus:ring-sky-200 px-3.5 py-2.5 text-sm font-medium outline-none transition">
+              <label for="fieldTur" class="block text-xs font-bold text-slate-700 mb-1">TÜR *</label>
+              <select id="fieldTur" name="TÜR" required class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-sky-500 px-2.5 py-2 text-xs sm:text-sm outline-none">
                 <option value="">Tür Seçiniz</option>
               </select>
             </div>
 
             <div>
-              <label for="fDurum" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">DURUM *</label>
-              <select id="fDurum" required class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-sky-500 focus:ring-2 focus:ring-sky-200 px-3.5 py-2.5 text-sm font-medium outline-none transition">
+              <label for="fieldDurum" class="block text-xs font-bold text-slate-700 mb-1">DURUM *</label>
+              <select id="fieldDurum" name="DURUM" required class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-sky-500 px-2.5 py-2 text-xs sm:text-sm outline-none">
                 <option value="">Durum Seçiniz</option>
               </select>
             </div>
           </div>
 
-          <!-- BASINC ve MARKA -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <!-- BASINC & MARKA -->
+          <div class="grid grid-cols-2 gap-2.5">
             <div>
-              <label for="fBasinc" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">BASINC *</label>
-              <select id="fBasinc" required class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-sky-500 focus:ring-2 focus:ring-sky-200 px-3.5 py-2.5 text-sm font-medium outline-none transition">
+              <label for="fieldBasinc" class="block text-xs font-bold text-slate-700 mb-1">BASINC *</label>
+              <select id="fieldBasinc" name="BASINC" required class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-sky-500 px-2.5 py-2 text-xs sm:text-sm outline-none">
                 <option value="">Basınç Seçiniz</option>
               </select>
             </div>
 
             <div>
-              <label for="fMarka" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">MARKA *</label>
-              <select id="fMarka" required class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-sky-500 focus:ring-2 focus:ring-sky-200 px-3.5 py-2.5 text-sm font-medium outline-none transition">
+              <label for="fieldMarka" class="block text-xs font-bold text-slate-700 mb-1">MARKA *</label>
+              <select id="fieldMarka" name="MARKA" required class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-sky-500 px-2.5 py-2 text-xs sm:text-sm outline-none">
                 <option value="">Marka Seçiniz</option>
               </select>
             </div>
           </div>
 
-          <!-- PERSONEL (Çoklu Seçim Açılır Liste) -->
-          <div class="relative" id="personelMultiWrapper">
-            <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">PERSONEL (Çoklu Seçim) *</label>
-            <button id="btnPersonelDropdown" type="button" class="w-full rounded-xl border border-slate-300 bg-slate-50 hover:bg-white px-3.5 py-2.5 text-sm text-left flex items-center justify-between gap-2 transition cursor-pointer">
-              <span id="personelSelectedLabel" class="text-slate-500 truncate">Personel Seçiniz...</span>
-              <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-              </svg>
+          <!-- PERSONEL (Açılır Çoklu Seçim) -->
+          <div class="relative">
+            <label class="block text-xs font-bold text-slate-700 mb-1">PERSONEL (Çoklu Seçim) *</label>
+            <button id="btnPersonelDropdown" type="button" class="w-full rounded-xl border border-slate-300 bg-slate-50 hover:bg-white px-3 py-2 text-xs sm:text-sm text-left flex items-center justify-between gap-2 outline-none cursor-pointer">
+              <span id="personelSelectedLabel" class="truncate text-slate-700">Personel Seçiniz</span>
+              <span class="text-slate-400 text-xs shrink-0">▼</span>
             </button>
-            <div id="personelDropdownMenu" class="hidden absolute left-0 right-0 mt-1.5 bg-white border border-slate-200 rounded-2xl shadow-xl z-20 p-2 max-h-56 overflow-y-auto thin-scroll space-y-1">
+
+            <div id="personelDropdownMenu" class="hidden mt-1.5 rounded-xl border border-slate-200 bg-white shadow-lg p-2 max-h-48 overflow-y-auto thin-scroll space-y-1">
               <!-- JS ile doldurulur -->
             </div>
           </div>
 
           <!-- AÇIKLAMA -->
           <div>
-            <label for="fAciklama" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">AÇIKLAMA</label>
-            <textarea id="fAciklama" rows="2" class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-sky-500 focus:ring-2 focus:ring-sky-200 px-3.5 py-2 text-sm outline-none transition" placeholder="Varsa arıza, vana durumu veya ek not..."></textarea>
+            <label for="fieldAciklama" class="block text-xs font-bold text-slate-700 mb-1">AÇIKLAMA</label>
+            <textarea id="fieldAciklama" name="AÇIKLAMA" rows="2" class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-sky-500 px-3 py-2 text-xs sm:text-sm outline-none" placeholder="Vana, kapak, dolum ağzı veya saha notu..."></textarea>
           </div>
 
-          <!-- Otomatik Saat/Tarih Bilgisi -->
-          <div class="flex items-center justify-between bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-slate-600">
-            <span class="font-semibold">SAAT/TARİH (Otomatik):</span>
-            <span id="liveDateTimePreview" class="font-mono font-bold text-slate-800">--.--.---- - --:--</span>
+          <!-- SAAT/TARİH (Seçim yok, kayıtta otomatik eklenir) -->
+          <div class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between text-xs">
+            <span class="font-semibold text-slate-600">SAAT/TARİH (Otomatik Kayıt):</span>
+            <span id="formAutoTimestampPreview" class="font-bold text-slate-800">--.--.---- - --:--</span>
           </div>
 
-          <!-- Kaydet Butonu -->
-          <button id="btnSaveRecord" type="submit" class="w-full py-3 px-4 rounded-xl bg-red-600 hover:bg-red-700 active:scale-[0.99] text-white font-bold text-sm shadow-md shadow-red-600/20 transition cursor-pointer">
+          <!-- KAYDET BUTONU -->
+          <button id="btnSubmitForm" type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm shadow-sm transition cursor-pointer">
             KAYDET
           </button>
         </form>
       </div>
 
-      <!-- Sağ Kolon: Harita ve 3 KM Yakınlık Listesi -->
-      <div class="lg:col-span-7 space-y-5">
-
-        <!-- Harita Kartı -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
-          <div class="p-4 sm:px-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <!-- Sağ Kolon: Harita ve 3 km Yakın Kayıtlar -->
+      <div class="lg:col-span-7 space-y-4 min-w-0">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-3 sm:p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
-              <h2 class="text-base sm:text-lg font-bold text-slate-900">Hidrant & Acil Dolum Haritası</h2>
-              <p class="text-xs text-slate-500">Pinlere tıklayarak detay görün; "Git" ile en kısa güzergahı çizin.</p>
+              <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Hidrant &amp; İstasyon Haritası</h2>
+              <p class="text-[11px] sm:text-xs text-slate-500">Haritaya tıklayarak konum seçebilir, pinlerden rota oluşturabilirsiniz.</p>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <button id="btnMapMyLocation" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                Konumumu Bul
-              </button>
-              <button id="btnClearRoute" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer">
+            <div class="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Faal
+              </span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200">
+                <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>Gayrifaal
+              </span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-orange-50 text-orange-700 border border-orange-200">
+                <span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span>Peyzaj
+              </span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+                <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>Bakım gerekli
+              </span>
+            </div>
+          </div>
+
+          <div id="map" class="rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
+            <div id="mapFallbackMessage" class="h-full w-full flex flex-col items-center justify-center p-4 text-center text-xs sm:text-sm text-slate-600">
+              <p class="font-semibold text-slate-800 mb-1">Harita Görünümü Hazırlanıyor...</p>
+              <p>Harita kütüphanesi yüklenemezse koordinatlar ve liste üzerinden tüm işlemleri yapabilirsiniz.</p>
+            </div>
+          </div>
+
+          <div id="routeInfoBar" class="hidden mt-2.5 rounded-xl bg-sky-50 border border-sky-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-sky-950">
+            <span id="routeInfoText" class="font-semibold"></span>
+            <div class="flex items-center gap-2">
+              <a id="externalMapsLink" href="#" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-sky-700 hover:bg-sky-600 text-white font-bold">
+                Haritalarda Aç
+              </a>
+              <button id="btnClearRoute" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-sky-300 text-sky-900 font-semibold cursor-pointer">
                 Rotayı Temizle
               </button>
             </div>
           </div>
-
-          <!-- Renk Lejantı -->
-          <div class="px-4 sm:px-5 py-2.5 bg-slate-50 border-b border-slate-100 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium">
-            <span class="inline-flex items-center gap-1.5 text-slate-700">
-              <span class="w-3 h-3 rounded-full bg-emerald-600 inline-block"></span>Faal
-            </span>
-            <span class="inline-flex items-center gap-1.5 text-slate-700">
-              <span class="w-3 h-3 rounded-full bg-red-600 inline-block"></span>Gayrifaal
-            </span>
-            <span class="inline-flex items-center gap-1.5 text-slate-700">
-              <span class="w-3 h-3 rounded-full bg-orange-600 inline-block"></span>Peyzaj
-            </span>
-            <span class="inline-flex items-center gap-1.5 text-slate-700">
-              <span class="w-3 h-3 rounded-full bg-blue-600 inline-block"></span>Bakım gerekli
-            </span>
-          </div>
-
-          <!-- Rota Bilgi Bandı -->
-          <div id="routeInfoBar" class="hidden px-4 sm:px-5 py-2.5 bg-sky-50 border-b border-sky-100 text-xs font-semibold text-sky-900 flex items-center justify-between gap-2">
-            <span id="routeSummaryText"></span>
-          </div>
-
-          <div id="map"></div>
         </div>
 
-        <!-- Mevcut Konuma 3 KM Çapındaki En Yakın Kayıtlar -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-5">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+        <!-- 3 km Çapında En Yakın Kayıtlar Listesi -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-3 sm:p-4">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
             <div>
-              <h3 class="text-base font-bold text-slate-900">Mevcut Konuma 3 KM Çapındaki En Yakın Noktalar</h3>
-              <p id="nearbySubtitle" class="text-xs text-slate-500">Konum çekildiğinde 3 km yarıçapındaki en yakın hidrant ve acil dolum istasyonları listelenir.</p>
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900">3 km Çapındaki En Yakın Kayıtlar</h3>
+              <p id="nearbySubtitle" class="text-[11px] sm:text-xs text-slate-500">Mevcut konum alındığında 3 km içindeki en yakın noktalar listelenir.</p>
             </div>
-            <span id="nearbyCountBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-800 w-fit">
-              0 Nokta
-            </span>
+            <span id="nearbyCountBadge" class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-extrabold">0 kayıt</span>
           </div>
 
-          <div id="nearbyListContainer" class="space-y-2.5 max-h-72 overflow-y-auto thin-scroll">
-            <div class="text-sm text-slate-500 bg-slate-50 rounded-xl p-4 text-center border border-dashed border-slate-200">
-              Yakındaki kayıtları görmek için <strong>Mevcut Konumumu Çek</strong> veya <strong>Konumumu Bul</strong> butonuna basın.
+          <div id="nearbyListContainer" class="space-y-1.5 max-h-60 overflow-y-auto thin-scroll">
+            <div class="text-xs text-slate-500 py-3 text-center bg-slate-50 rounded-xl border border-slate-200/80">
+              Konum bilgisi bekleniyor. "Mevcut Konumum" butonuna basın.
             </div>
           </div>
         </div>
-
       </div>
     </section>
 
-    <!-- Filtreleme, Arama ve Kayıt Tablosu -->
-    <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-4 mb-4 border-b border-slate-100">
+    <!-- Kayıtlar, Arama ve Filtreleme Bölümü -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-3 sm:p-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
         <div>
-          <h2 class="text-lg font-bold text-slate-900">Kayıtlı Hidrant & Acil Dolum Listesi</h2>
-          <p class="text-xs text-slate-500">Arama yapabilir, alanlara göre filtreleyebilir ve yetkili şifre ile düzenleme/silme yapabilirsiniz.</p>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Kayıtlı Hidrant &amp; İstasyon Listesi</h2>
+          <p class="text-[11px] sm:text-xs text-slate-500">Arama ve filtrelerle kayıtları daraltın; düzenleme, silme ve çıktı işlemlerinde şifre kontrolü yapılır.</p>
         </div>
         <div class="flex items-center gap-2">
-          <span id="filteredCountText" class="text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-xl">0 kayıt gösteriliyor</span>
-          <button id="btnResetFilters" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer">
-            Filtreleri Temizle
+          <span id="filteredCountText" class="text-xs font-bold text-slate-700 bg-slate-100 px-3 py-1.5 rounded-xl">0 kayıt</span>
+          <button id="btnResetFilters" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer no-print">
+            Temizle
           </button>
         </div>
       </div>
 
-      <!-- Arama ve Filtre Alanları -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3 mb-5">
-        <div class="lg:col-span-2">
+      <!-- Arama & Filtreler -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 mb-4 no-print">
+        <div class="sm:col-span-2 lg:col-span-2">
           <label for="filterSearch" class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Arama</label>
-          <input id="filterSearch" type="text" class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-sky-500 px-3 py-2 text-xs sm:text-sm outline-none" placeholder="Sıra no, adres, açıklama..." />
+          <input id="filterSearch" type="text" value="" autocomplete="off" class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-sky-500 px-3 py-2 text-xs sm:text-sm outline-none" placeholder="Sıra no, konum, adres, açıklama..." />
         </div>
 
         <div>
@@ -414,13 +432,6 @@
         </div>
 
         <div>
-          <label for="filterBasinc" class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Basınç</label>
-          <select id="filterBasinc" class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-2.5 py-2 text-xs sm:text-sm outline-none">
-            <option value="">Tümü</option>
-          </select>
-        </div>
-
-        <div>
           <label for="filterPersonel" class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Personel</label>
           <select id="filterPersonel" class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-2.5 py-2 text-xs sm:text-sm outline-none">
             <option value="">Tümü</option>
@@ -428,84 +439,57 @@
         </div>
       </div>
 
-      <!-- Tablo -->
-      <div class="overflow-x-auto thin-scroll rounded-xl border border-slate-200">
-        <table class="w-full text-left border-collapse min-w-[1050px]">
+      <!-- Mobil Kompakt Satırlar (<= 640px) -->
+      <div id="mobileRecordsList" class="sm:hidden space-y-1.5 max-w-full overflow-x-hidden">
+        <!-- JS ile doldurulur -->
+      </div>
+
+      <!-- Masaüstü / Tablet Tablosu (>= 640px) -->
+      <div class="hidden sm:block overflow-x-auto thin-scroll rounded-xl border border-slate-200">
+        <table class="w-full text-left border-collapse min-w-[1040px]">
           <thead>
             <tr class="bg-slate-800 text-white text-xs uppercase tracking-wider">
-              <th class="py-3 px-3 font-bold">SIRA NO</th>
-              <th class="py-3 px-3 font-bold">KONUM</th>
-              <th class="py-3 px-3 font-bold">ADRES</th>
-              <th class="py-3 px-3 font-bold">BÖLGE</th>
-              <th class="py-3 px-3 font-bold">TÜR</th>
-              <th class="py-3 px-3 font-bold">DURUM</th>
-              <th class="py-3 px-3 font-bold">BASINC</th>
-              <th class="py-3 px-3 font-bold">PERSONEL</th>
-              <th class="py-3 px-3 font-bold">AÇIKLAMA</th>
-              <th class="py-3 px-3 font-bold">MARKA</th>
-              <th class="py-3 px-3 font-bold">SAAT/TARİH</th>
-              <th class="py-3 px-3 font-bold text-center">İŞLEM</th>
+              <th class="py-2.5 px-3">SIRA NO</th>
+              <th class="py-2.5 px-3">KONUM</th>
+              <th class="py-2.5 px-3">ADRES</th>
+              <th class="py-2.5 px-3">BÖLGE</th>
+              <th class="py-2.5 px-3">TÜR</th>
+              <th class="py-2.5 px-3">DURUM</th>
+              <th class="py-2.5 px-3">BASINC</th>
+              <th class="py-2.5 px-3">PERSONEL</th>
+              <th class="py-2.5 px-3">AÇIKLAMA</th>
+              <th class="py-2.5 px-3">MARKA</th>
+              <th class="py-2.5 px-3">SAAT/TARİH</th>
+              <th class="py-2.5 px-3 text-right no-print">İŞLEM</th>
             </tr>
           </thead>
-          <tbody id="recordsTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm">
+          <tbody id="recordsTableBody" class="divide-y divide-slate-200 text-xs sm:text-sm">
             <!-- JS ile doldurulur -->
           </tbody>
         </table>
       </div>
     </section>
-
   </main>
 
-  <!-- Google Sheet Web App URL Ayar Modalı -->
-  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 class="text-lg font-bold text-slate-900">Google Sheet Bağlantı Ayarları</h3>
-        <button id="btnCloseSettings" type="button" class="text-slate-400 hover:text-slate-700 font-bold text-lg cursor-pointer">✕</button>
-      </div>
-
-      <p class="text-xs text-slate-600 leading-relaxed">
-        Google Apps Script üzerinden yayınladığınız <strong>Web Uygulaması URL'sini</strong> aşağıya yapıştırın. URL bu tarayıcıda güvenli şekilde saklanır ve tüm kayıt, düzenleme, silme ve tanımlama işlemleri Google E-Tablonuz ile senkronize çalışır.
-      </p>
-
-      <div>
-        <label for="scriptUrlInput" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Google Apps Script Web App URL</label>
-        <input id="scriptUrlInput" type="url" class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-sky-500 px-3.5 py-2.5 text-sm outline-none" placeholder="https://script.google.com/macros/s/.../exec" />
-      </div>
-
-      <div class="flex flex-wrap items-center justify-end gap-2 pt-2">
-        <button id="btnClearScriptUrl" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer">
-          Demo Moduna Dön
-        </button>
-        <button id="btnSaveScriptUrl" type="button" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer">
-          Bağlan ve Senkronize Et
-        </button>
-      </div>
-    </div>
-  </div>
-
   <!-- Şifre Doğrulama Modalı (Düzenle / Sil / PDF / Excel) -->
-  <div id="passwordModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 id="passwordModalTitle" class="text-lg font-bold text-slate-900">Yetkili Onayı Gerekli</h3>
-        <button id="btnClosePasswordModal" type="button" class="text-slate-400 hover:text-slate-700 font-bold text-lg cursor-pointer">✕</button>
+  <div id="passwordModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-sm w-full p-5 space-y-4">
+      <div>
+        <h3 id="passwordModalTitle" class="text-base font-extrabold text-slate-900">Yetki Doğrulama</h3>
+        <p id="passwordModalDesc" class="text-xs text-slate-500 mt-1">Bu işlemi gerçekleştirmek için işlem şifresini girin.</p>
       </div>
-
-      <p id="passwordModalDesc" class="text-xs sm:text-sm text-slate-600">
-        Bu işlemi gerçekleştirmek için yetkili şifresini giriniz.
-      </p>
 
       <div>
-        <label for="authPasswordInput" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Şifre</label>
-        <input id="authPasswordInput" type="password" autocomplete="off" class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-sky-500 focus:ring-2 focus:ring-sky-200 px-3.5 py-2.5 text-sm outline-none" placeholder="••••••••" />
+        <label for="adminPasswordInput" class="block text-xs font-bold text-slate-700 mb-1">Şifre</label>
+        <input id="adminPasswordInput" type="password" autocomplete="current-password" class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-sky-500 px-3 py-2 text-sm outline-none" placeholder="Şifre giriniz" />
+        <p id="passwordErrorText" class="hidden text-xs font-semibold text-red-600 mt-1.5">Girilen şifre hatalı. İşlem onaylanmadı.</p>
       </div>
 
-      <div class="flex items-center justify-end gap-2 pt-2">
-        <button id="btnCancelPassword" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer">
-          Vazgeç
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button id="btnCancelPassword" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">
+          İptal
         </button>
-        <button id="btnConfirmPassword" type="button" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition cursor-pointer">
+        <button id="btnConfirmPassword" type="button" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer">
           Onayla
         </button>
       </div>
@@ -513,1407 +497,1418 @@
   </div>
 
   <script>
-    /**
-     * AOSB HİDRANT KONTROL TAKİP EKRANI - MURAT ORTAÇ
-     * Tek dosya uygulama mantığı:
-     * - Google Sheets Web App senkronizasyonu (fallback olarak örnek veriler)
-     * - Bölge bazlı otomatik SIRA NO (1H1, 2H1, 3H1, 4H1, 5H1...)
-     * - Kayıt anında otomatik DD.MM.YYYY - HH:mm tarih/saat
-     * - Duruma göre renkli harita pinleri, 3 km yakınlık listesi ve OSRM rota yönlendirme
-     * - Çoklu personel seçimi ve tüm tanımlarda açılır liste
-     * - Şifre korumalı Düzenle, Sil, PDF ve Excel işlemleri (şifre ekranda hiçbir yerde görünmez)
-     */
-
-    const STORAGE_URL_KEY = "aosb_hidrant_script_url_v1";
-    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwW47g9hwdP2odgoGonLXW7dqOiaRwaR6AFQ7BByAqpP3EO_hdJEw8MlvlCyv3MMnhC5Q/exec";
-
-    // Şifre doğrulama hash'i (şifre metni veya ipucu UI'da kesinlikle yer almaz)
-    const PASS_DIGEST = "b751f497d3bb37388c913d76d093c4f3d67a63e52a560542c336386958e0d2ba";
-
-    // Varsayılan Tanimlar yapısı
-    let definitions = {
-      "TÜR": ["Hidrant", "Acil Dolum İtasyonu"],
-      "DURUM": ["Faal", "Gayrifaal", "Peyzaj", "Bakım gerekli"],
-      "BASINC": ["7 bar", "6 bar", "5 bar", "4 bar"],
-      "PERSONEL": [
-        "Murat ORTAÇ",
-        "Oğuzhan KARAPINAR",
-        "Mehmet AŞICI",
-        "Muhammet GÜL",
-        "Can BUZDAĞ",
-        "Veysi GÜLSÜN",
-        "Berkay KESKİN",
-        "Ferhat DOĞAN",
-        "Ramazan BAYTEKİN"
-      ],
-      "MARKA": ["ULAŞ", "EPAŞ"],
-      "BÖLGE": ["1.BÖLGE", "2.BÖLGE", "3.BÖLGE", "4.BÖLGE", "5.BÖLGE"]
-    };
-
-    // Başlangıç örnek kayıtları (Sheet bağlı değilken önizleme için kullanılır)
-    const SAMPLE_RECORDS = [
-      {
-        "SIRA NO": "1H1",
-        "KONUM": "37.041850, 36.245620",
-        "ADRES": "1. Bölge Ana Cadde No: 12",
-        "BÖLGE": "1.BÖLGE",
-        "TÜR": "Hidrant",
-        "DURUM": "Faal",
-        "BASINC": "7 bar",
-        "PERSONEL": "Murat ORTAÇ, Oğuzhan KARAPINAR",
-        "AÇIKLAMA": "Ana hat girişi, basınç normal",
-        "MARKA": "ULAŞ",
-        "SAAT/TARİH": "11.12.2026 - 09:15"
-      },
-      {
-        "SIRA NO": "1H2",
-        "KONUM": "37.044120, 36.249840",
-        "ADRES": "1. Bölge 4. Sokak Kavşağı",
-        "BÖLGE": "1.BÖLGE",
-        "TÜR": "Acil Dolum İtasyonu",
-        "DURUM": "Bakım gerekli",
-        "BASINC": "6 bar",
-        "PERSONEL": "Mehmet AŞICI",
-        "AÇIKLAMA": "Dolum vanası conta değişimi gerekli",
-        "MARKA": "EPAŞ",
-        "SAAT/TARİH": "11.12.2026 - 10:30"
-      },
-      {
-        "SIRA NO": "2H1",
-        "KONUM": "37.048900, 36.254300",
-        "ADRES": "2. Bölge Sanayi Bulvarı No: 45",
-        "BÖLGE": "2.BÖLGE",
-        "TÜR": "Hidrant",
-        "DURUM": "Gayrifaal",
-        "BASINC": "4 bar",
-        "PERSONEL": "Muhammet GÜL, Can BUZDAĞ",
-        "AÇIKLAMA": "Ana vana kapalı kontrol edilecek",
-        "MARKA": "ULAŞ",
-        "SAAT/TARİH": "11.12.2026 - 11:20"
-      },
-      {
-        "SIRA NO": "3H1",
-        "KONUM": "37.052400, 36.261100",
-        "ADRES": "3. Bölge Yeşil Alan Kenarı",
-        "BÖLGE": "3.BÖLGE",
-        "TÜR": "Hidrant",
-        "DURUM": "Peyzaj",
-        "BASINC": "5 bar",
-        "PERSONEL": "Veysi GÜLSÜN",
-        "AÇIKLAMA": "Peyzaj hattı bağlantılı",
-        "MARKA": "EPAŞ",
-        "SAAT/TARİH": "11.12.2026 - 12:05"
-      }
-    ];
-
-    let records = [];
-    let selectedPersonelList = [];
-    let userLocation = null; // { lat, lng }
-    let userMarker = null;
-    let radiusCircle = null;
-    let routeLayer = null;
-    let pinLayerGroup = null;
-    let map = null;
-    let pendingPasswordAction = null; // { type: 'edit' | 'delete' | 'pdf' | 'excel', payload: any }
-
-    // DOM Referansları
-    const els = {
-      syncStatusBadge: document.getElementById("syncStatusBadge"),
-      lastSyncText: document.getElementById("lastSyncText"),
-      toastBanner: document.getElementById("toastBanner"),
-      toastBox: document.getElementById("toastBox"),
-      toastMessage: document.getElementById("toastMessage"),
-      btnCloseToast: document.getElementById("btnCloseToast"),
-
-      statTotal: document.getElementById("statTotal"),
-      statFaal: document.getElementById("statFaal"),
-      statGayrifaal: document.getElementById("statGayrifaal"),
-      statPeyzaj: document.getElementById("statPeyzaj"),
-      statBakim: document.getElementById("statBakim"),
-
-      form: document.getElementById("hydrantForm"),
-      formTitle: document.getElementById("formTitle"),
-      btnCancelEdit: document.getElementById("btnCancelEdit"),
-      editingOriginalSiraNo: document.getElementById("editingOriginalSiraNo"),
-      fBolge: document.getElementById("fBolge"),
-      fSiraNo: document.getElementById("fSiraNo"),
-      fKonum: document.getElementById("fKonum"),
-      btnGetLocation: document.getElementById("btnGetLocation"),
-      fAdres: document.getElementById("fAdres"),
-      fTur: document.getElementById("fTur"),
-      fDurum: document.getElementById("fDurum"),
-      fBasinc: document.getElementById("fBasinc"),
-      fMarka: document.getElementById("fMarka"),
-      btnPersonelDropdown: document.getElementById("btnPersonelDropdown"),
-      personelSelectedLabel: document.getElementById("personelSelectedLabel"),
-      personelDropdownMenu: document.getElementById("personelDropdownMenu"),
-      fAciklama: document.getElementById("fAciklama"),
-      liveDateTimePreview: document.getElementById("liveDateTimePreview"),
-      btnSaveRecord: document.getElementById("btnSaveRecord"),
-
-      btnMapMyLocation: document.getElementById("btnMapMyLocation"),
-      btnClearRoute: document.getElementById("btnClearRoute"),
-      routeInfoBar: document.getElementById("routeInfoBar"),
-      routeSummaryText: document.getElementById("routeSummaryText"),
-      nearbySubtitle: document.getElementById("nearbySubtitle"),
-      nearbyCountBadge: document.getElementById("nearbyCountBadge"),
-      nearbyListContainer: document.getElementById("nearbyListContainer"),
-
-      filterSearch: document.getElementById("filterSearch"),
-      filterBolge: document.getElementById("filterBolge"),
-      filterTur: document.getElementById("filterTur"),
-      filterDurum: document.getElementById("filterDurum"),
-      filterBasinc: document.getElementById("filterBasinc"),
-      filterPersonel: document.getElementById("filterPersonel"),
-      btnResetFilters: document.getElementById("btnResetFilters"),
-      filteredCountText: document.getElementById("filteredCountText"),
-      recordsTableBody: document.getElementById("recordsTableBody"),
-
-      btnRefresh: document.getElementById("btnRefresh"),
-      btnExportPdf: document.getElementById("btnExportPdf"),
-      btnExportExcel: document.getElementById("btnExportExcel"),
-      btnOpenSettings: document.getElementById("btnOpenSettings"),
-
-      settingsModal: document.getElementById("settingsModal"),
-      btnCloseSettings: document.getElementById("btnCloseSettings"),
-      scriptUrlInput: document.getElementById("scriptUrlInput"),
-      btnClearScriptUrl: document.getElementById("btnClearScriptUrl"),
-      btnSaveScriptUrl: document.getElementById("btnSaveScriptUrl"),
-
-      passwordModal: document.getElementById("passwordModal"),
-      passwordModalTitle: document.getElementById("passwordModalTitle"),
-      passwordModalDesc: document.getElementById("passwordModalDesc"),
-      authPasswordInput: document.getElementById("authPasswordInput"),
-      btnClosePasswordModal: document.getElementById("btnClosePasswordModal"),
-      btnCancelPassword: document.getElementById("btnCancelPassword"),
-      btnConfirmPassword: document.getElementById("btnConfirmPassword")
-    };
-
-    /**
-     * Bildirim bannerı gösterir
-     */
-    function showToast(msg, type = "info") {
-      els.toastBanner.classList.remove("hidden");
-      els.toastMessage.textContent = msg;
-
-      const styles = {
-        info: "bg-sky-50 text-sky-900 border-sky-200",
-        success: "bg-emerald-50 text-emerald-900 border-emerald-200",
-        error: "bg-red-50 text-red-900 border-red-200",
-        warning: "bg-amber-50 text-amber-900 border-amber-200"
-      };
-      els.toastBox.className = `rounded-2xl px-4 py-3 text-sm font-medium flex items-center justify-between gap-3 shadow-sm border ${styles[type] || styles.info}`;
-    }
-
-    function hideToast() {
-      els.toastBanner.classList.add("hidden");
-    }
-
-    /**
-     * Şu anki tarih ve saati DD.MM.YYYY - HH:mm formatında döner
-     */
-    function formatNowDateTime() {
-      const now = new Date();
-      const dd = String(now.getDate()).padStart(2, "0");
-      const mm = String(now.getMonth() + 1).padStart(2, "0");
-      const yyyy = now.getFullYear();
-      const hh = String(now.getHours()).padStart(2, "0");
-      const min = String(now.getMinutes()).padStart(2, "0");
-      return `${dd}.${mm}.${yyyy} - ${hh}:${min}`;
-    }
-
-    function updateLiveClock() {
-      els.liveDateTimePreview.textContent = formatNowDateTime();
-    }
-
-    /**
-     * SHA-256 ile girilen şifreyi doğrular
-     */
-    async function sha256Hex(text) {
-      const encoder = new TextEncoder();
-      const data = encoder.encode(text);
-      const hashBuffer = await crypto.subtle.digest("SHA-256", data);
-      const hashArray = Array.from(new Uint8Array(hashBuffer));
-      return hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
-    }
-
-    async function isPasswordValidLocally(plainPassword) {
-      const trimmed = String(plainPassword || "").trim();
-      if (!trimmed) return false;
-      const hex = await sha256Hex(trimmed);
-      return hex === PASS_DIGEST;
-    }
-
-    /**
-     * Kayıtlı veya varsayılan Google Apps Script URL'sini alır
-     */
-    function getScriptUrl() {
-      const saved = localStorage.getItem(STORAGE_URL_KEY);
-      if (saved === null) {
-        return DEFAULT_SCRIPT_URL;
-      }
-      return saved.trim();
-    }
-
-    function updateSyncBadge(connected, labelText) {
-      if (connected) {
-        els.syncStatusBadge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-medium";
-        els.syncStatusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span>${labelText || "Google Sheet Bağlı"}`;
-      } else {
-        els.syncStatusBadge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30 font-medium";
-        els.syncStatusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span>${labelText || "Demo Modu (Sheet Bağlanmadı)"}`;
-      }
-      els.lastSyncText.textContent = "Son güncelleme: " + formatNowDateTime();
-    }
-
-    /**
-     * Açılır listeleri ve çoklu personel menüsünü doldurur
-     */
-    function populateSelectOptions() {
-      const fillSelect = (selectEl, list, defaultText) => {
-        const currentVal = selectEl.value;
-        selectEl.innerHTML = `<option value="">${defaultText}</option>`;
-        (list || []).forEach(item => {
-          const opt = document.createElement("option");
-          opt.value = item;
-          opt.textContent = item;
-          selectEl.appendChild(opt);
-        });
-        if (currentVal && Array.from(selectEl.options).some(o => o.value === currentVal)) {
-          selectEl.value = currentVal;
-        }
-      };
-
-      fillSelect(els.fBolge, definitions["BÖLGE"], "Bölge Seçiniz");
-      fillSelect(els.fTur, definitions["TÜR"], "Tür Seçiniz");
-      fillSelect(els.fDurum, definitions["DURUM"], "Durum Seçiniz");
-      fillSelect(els.fBasinc, definitions["BASINC"], "Basınç Seçiniz");
-      fillSelect(els.fMarka, definitions["MARKA"], "Marka Seçiniz");
-
-      fillSelect(els.filterBolge, definitions["BÖLGE"], "Tüm Bölgeler");
-      fillSelect(els.filterTur, definitions["TÜR"], "Tüm Türler");
-      fillSelect(els.filterDurum, definitions["DURUM"], "Tüm Durumlar");
-      fillSelect(els.filterBasinc, definitions["BASINC"], "Tüm Basınçlar");
-      fillSelect(els.filterPersonel, definitions["PERSONEL"], "Tüm Personel");
-
-      renderPersonelDropdownItems();
-    }
-
-    /**
-     * Çoklu personel seçim listesini render eder
-     */
-    function renderPersonelDropdownItems() {
-      els.personelDropdownMenu.innerHTML = "";
-      (definitions["PERSONEL"] || []).forEach(person => {
-        const checked = selectedPersonelList.includes(person);
-        const row = document.createElement("label");
-        row.className = "flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-slate-100 cursor-pointer text-xs sm:text-sm font-medium text-slate-800";
-
-        const cb = document.createElement("input");
-        cb.type = "checkbox";
-        cb.checked = checked;
-        cb.className = "w-4 h-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500 cursor-pointer";
-        cb.addEventListener("change", () => {
-          if (cb.checked) {
-            if (!selectedPersonelList.includes(person)) {
-              selectedPersonelList.push(person);
-            }
-          } else {
-            selectedPersonelList = selectedPersonelList.filter(p => p !== person);
-          }
-          updatePersonelSelectedLabel();
-        });
-
-        const span = document.createElement("span");
-        span.textContent = person;
-
-        row.appendChild(cb);
-        row.appendChild(span);
-        els.personelDropdownMenu.appendChild(row);
-      });
-      updatePersonelSelectedLabel();
-    }
-
-    function updatePersonelSelectedLabel() {
-      if (selectedPersonelList.length === 0) {
-        els.personelSelectedLabel.textContent = "Personel Seçiniz...";
-        els.personelSelectedLabel.className = "text-slate-500 truncate";
-      } else {
-        els.personelSelectedLabel.textContent = selectedPersonelList.join(", ");
-        els.personelSelectedLabel.className = "text-slate-900 font-semibold truncate";
-      }
-    }
-
-    /**
-     * Seçilen BÖLGE'ye göre otomatik SIRA NO üretir (1.BÖLGE -> 1H1, 1H2... ; 2.BÖLGE -> 2H1...)
-     */
-    function computeNextSiraNo(bolgeValue, excludeSiraNo = "") {
-      if (!bolgeValue) return "";
-      const numMatch = String(bolgeValue).match(/(\d+)/);
-      const regionDigit = numMatch ? numMatch[1] : "1";
-      const prefix = `${regionDigit}H`;
-      const pattern = new RegExp(`^${prefix}(\\d+)$`, "i");
-
-      let maxSeq = 0;
-      records.forEach(rec => {
-        const sira = String(rec["SIRA NO"] || "").trim();
-        if (excludeSiraNo && sira === excludeSiraNo) return;
-        const m = sira.match(pattern);
-        if (m) {
-          const n = parseInt(m[1], 10);
-          if (!isNaN(n) && n > maxSeq) {
-            maxSeq = n;
-          }
-        }
-      });
-
-      return `${prefix}${maxSeq + 1}`;
-    }
-
-    /**
-     * KONUM metninden { lat, lng } parse eder
-     */
-    function parseLatLng(konumStr) {
-      if (!konumStr) return null;
-      const parts = String(konumStr).split(",").map(s => parseFloat(s.trim()));
-      if (parts.length >= 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
-        if (Math.abs(parts[0]) <= 90 && Math.abs(parts[1]) <= 180) {
-          return { lat: parts[0], lng: parts[1] };
-        }
-      }
-      return null;
-    }
-
-    /**
-     * İki koordinat arasındaki mesafeyi (km) Haversine formülüyle hesaplar
-     */
-    function haversineKm(lat1, lon1, lat2, lon2) {
-      const R = 6371;
-      const toRad = deg => (deg * Math.PI) / 180;
-      const dLat = toRad(lat2 - lat1);
-      const dLon = toRad(lon2 - lon1);
-      const a =
-        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
-        Math.sin(dLon / 2) * Math.sin(dLon / 2);
-      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-      return R * c;
-    }
-
-    /**
-     * Duruma göre pin rengi ve rozet sınıfı döner
-     * Faal -> Yeşil, Gayrifaal -> Kırmızı, Peyzaj -> Turuncu, Bakım gerekli -> Mavi
-     */
-    function getStatusStyle(durum) {
-      const normalized = String(durum || "").trim().toLocaleLowerCase("tr");
-      if (normalized === "faal") {
-        return {
-          hex: "#16a34a",
-          badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-200"
-        };
-      }
-      if (normalized === "gayrifaal") {
-        return {
-          hex: "#dc2626",
-          badgeClass: "bg-red-100 text-red-800 border-red-200"
-        };
-      }
-      if (normalized === "peyzaj") {
-        return {
-          hex: "#ea580c",
-          badgeClass: "bg-orange-100 text-orange-800 border-orange-200"
-        };
-      }
-      if (normalized.includes("bakım") || normalized.includes("bakim")) {
-        return {
-          hex: "#2563eb",
-          badgeClass: "bg-blue-100 text-blue-800 border-blue-200"
-        };
-      }
-      return {
-        hex: "#475569",
-        badgeClass: "bg-slate-100 text-slate-800 border-slate-200"
-      };
-    }
-
-    /**
-     * Haritayı başlatır
-     */
-    function initMap() {
-      map = L.map("map", {
-        center: [37.0445, 36.2485],
-        zoom: 14
-      });
-
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 19,
-        attribution: "&copy; OpenStreetMap katkıda bulunanlar"
-      }).addTo(map);
-
-      pinLayerGroup = L.layerGroup().addTo(map);
-
-      // Haritaya tıklandığında formdaki KONUM alanını günceller
-      map.on("click", function (e) {
-        const lat = e.latlng.lat.toFixed(6);
-        const lng = e.latlng.lng.toFixed(6);
-        els.fKonum.value = `${lat}, ${lng}`;
-        showToast(`Haritadan konum seçildi: ${lat}, ${lng}`, "info");
-      });
-    }
-
-    /**
-     * Haritadaki pinleri ve kullanıcı konumunu günceller
-     */
-    function renderMapPins(filteredList) {
-      if (!map || !pinLayerGroup) return;
-      pinLayerGroup.clearLayers();
-
-      const bounds = [];
-
-      (filteredList || records).forEach(rec => {
-        const coords = parseLatLng(rec["KONUM"]);
-        if (!coords) return;
-
-        const st = getStatusStyle(rec["DURUM"]);
-        const icon = L.divIcon({
-          className: "",
-          html: `<div class="custom-pin" style="width:30px;height:30px;background:${st.hex};">${escapeHtml(rec["SIRA NO"] || "H")}</div>`,
-          iconSize: [30, 30],
-          iconAnchor: [15, 15]
-        });
-
-        const marker = L.marker([coords.lat, coords.lng], { icon });
-        const popupHtml = `
-          <div class="text-xs space-y-1 min-w-[190px]">
-            <div class="font-bold text-sm text-slate-900">${escapeHtml(rec["SIRA NO"])} — ${escapeHtml(rec["TÜR"])}</div>
-            <div><span class="font-semibold">Durum:</span> <span style="color:${st.hex};font-weight:700;">${escapeHtml(rec["DURUM"])}</span></div>
-            <div><span class="font-semibold">Bölge:</span> ${escapeHtml(rec["BÖLGE"])} | <span class="font-semibold">Basınç:</span> ${escapeHtml(rec["BASINC"])}</div>
-            <div><span class="font-semibold">Adres:</span> ${escapeHtml(rec["ADRES"])}</div>
-            <div><span class="font-semibold">Personel:</span> ${escapeHtml(rec["PERSONEL"])}</div>
-            <div class="pt-1.5">
-              <button type="button" onclick="window.routeToRecord('${escapeAttr(rec["SIRA NO"])}')" style="background:#0284c7;color:#fff;padding:4px 10px;border-radius:6px;font-weight:700;cursor:pointer;border:none;width:100%;">
-                Git (En Kısa Yol)
-              </button>
-            </div>
-          </div>
-        `;
-        marker.bindPopup(popupHtml);
-        marker.addTo(pinLayerGroup);
-        bounds.push([coords.lat, coords.lng]);
-      });
-
-      if (userLocation) {
-        if (userMarker) map.removeLayer(userMarker);
-        if (radiusCircle) map.removeLayer(radiusCircle);
-
-        const userIcon = L.divIcon({
-          className: "",
-          html: `<div class="user-location-pin" title="Mevcut Konumunuz"></div>`,
-          iconSize: [18, 18],
-          iconAnchor: [9, 9]
-        });
-
-        userMarker = L.marker([userLocation.lat, userLocation.lng], { icon: userIcon })
-          .bindPopup("<strong>Mevcut Konumunuz</strong>")
-          .addTo(pinLayerGroup);
-
-        radiusCircle = L.circle([userLocation.lat, userLocation.lng], {
-          radius: 3000,
-          color: "#0284c7",
-          weight: 2,
-          fillColor: "#38bdf8",
-          fillOpacity: 0.08,
-          dashArray: "6 6"
-        }).addTo(pinLayerGroup);
-
-        bounds.push([userLocation.lat, userLocation.lng]);
-      }
-
-      if (bounds.length > 0 && !routeLayer) {
-        map.fitBounds(bounds, { padding: [35, 35], maxZoom: 16 });
-      }
-    }
-
-    /**
-     * Mevcut konumu çeker, KONUM alanına yazar ve 3 km yakınındaki kayıtları listeler
-     */
-    function fetchCurrentLocation(focusMap = true) {
-      if (!navigator.geolocation) {
-        showToast("Tarayıcınız konum servisini desteklemiyor.", "error");
-        return;
-      }
-
-      showToast("Mevcut konumunuz alınıyor...", "info");
-      navigator.geolocation.getCurrentPosition(
-        pos => {
-          const lat = Number(pos.coords.latitude.toFixed(6));
-          const lng = Number(pos.coords.longitude.toFixed(6));
-          userLocation = { lat, lng };
-          els.fKonum.value = `${lat}, ${lng}`;
-
-          if (focusMap && map) {
-            map.setView([lat, lng], 15);
-          }
-
-          renderMapPins(getFilteredRecords());
-          renderNearby3KmList();
-          showToast(`Konum alındı: ${lat}, ${lng}`, "success");
-        },
-        err => {
-          showToast(`Konum alınamadı: ${err.message || "İzin verilmedi."}`, "warning");
-        },
-        { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
-      );
-    }
-
-    /**
-     * Mevcut konuma 3 km çapındaki en yakın kayıtları hesaplar ve listeler
-     */
-    function renderNearby3KmList() {
-      if (!userLocation) {
-        els.nearbyCountBadge.textContent = "0 Nokta";
-        els.nearbySubtitle.textContent = "Konum çekildiğinde 3 km yarıçapındaki en yakın hidrant ve acil dolum istasyonları listelenir.";
-        els.nearbyListContainer.innerHTML = `
-          <div class="text-sm text-slate-500 bg-slate-50 rounded-xl p-4 text-center border border-dashed border-slate-200">
-            Yakındaki kayıtları görmek için <strong>Mevcut Konumumu Çek</strong> veya <strong>Konumumu Bul</strong> butonuna basın.
-          </div>
-        `;
-        return;
-      }
-
-      const items = [];
-      records.forEach(rec => {
-        const coords = parseLatLng(rec["KONUM"]);
-        if (!coords) return;
-        const distKm = haversineKm(userLocation.lat, userLocation.lng, coords.lat, coords.lng);
-        if (distKm <= 3.0) {
-          items.push({ rec, distKm });
-        }
-      });
-
-      items.sort((a, b) => a.distKm - b.distKm);
-      els.nearbyCountBadge.textContent = `${items.length} Nokta (3 KM)`;
-      els.nearbySubtitle.textContent = `Konumunuz (${userLocation.lat}, ${userLocation.lng}) baz alınarak 3 km çapındaki en yakın noktalar sıralandı.`;
-
-      if (items.length === 0) {
-        els.nearbyListContainer.innerHTML = `
-          <div class="text-sm text-slate-600 bg-amber-50 rounded-xl p-4 text-center border border-amber-200">
-            Mevcut konumunuza 3 km çapında kayıtlı hidrant veya acil dolum istasyonu bulunamadı.
-          </div>
-        `;
-        return;
-      }
-
-      els.nearbyListContainer.innerHTML = "";
-      items.forEach(({ rec, distKm }) => {
-        const st = getStatusStyle(rec["DURUM"]);
-        const row = document.createElement("div");
-        row.className = "flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white transition";
-
-        const distText = distKm < 1 ? `${Math.round(distKm * 1000)} m` : `${distKm.toFixed(2)} km`;
-
-        row.innerHTML = `
-          <div class="space-y-1 min-w-0">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="font-extrabold text-sm text-slate-900">${escapeHtml(rec["SIRA NO"])}</span>
-              <span class="text-xs font-bold px-2 py-0.5 rounded-full border ${st.badgeClass}">${escapeHtml(rec["DURUM"])}</span>
-              <span class="text-xs font-semibold text-slate-600">${escapeHtml(rec["TÜR"])} • ${escapeHtml(rec["BÖLGE"])}</span>
-              <span class="text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded-full">~${distText}</span>
-            </div>
-            <div class="text-xs text-slate-600 truncate">${escapeHtml(rec["ADRES"] || rec["KONUM"])}</div>
-          </div>
-          <button type="button" onclick="window.routeToRecord('${escapeAttr(rec["SIRA NO"])}')" class="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shadow-sm transition cursor-pointer">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
-            </svg>
-            Git
-          </button>
-        `;
-        els.nearbyListContainer.appendChild(row);
-      });
-    }
-
-    /**
-     * Mevcut konumdan seçilen kayda en kısa yolu OSRM üzerinden çizer
-     */
-    window.routeToRecord = async function (siraNo) {
-      const target = records.find(r => String(r["SIRA NO"]) === String(siraNo));
-      if (!target) {
-        showToast("Hedef kayıt bulunamadı.", "error");
-        return;
-      }
-
-      const dest = parseLatLng(target["KONUM"]);
-      if (!dest) {
-        showToast("Bu kaydın geçerli koordinatı bulunmuyor.", "warning");
-        return;
-      }
-
-      if (!userLocation) {
-        showToast("Önce mevcut konumunuz alınıyor...", "info");
-        if (!navigator.geolocation) {
-          showToast("Konum servisi kullanılamıyor.", "error");
-          return;
-        }
+    (function () {
+      "use strict";
+
+      // Varsayılan Google Apps Script Web App URL
+      const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwW47g9hwdP2odgoGonLXW7dqOiaRwaR6AFQ7BByAqpP3EO_hdJEw8MlvlCyv3MMnhC5Q/exec";
+      const STORAGE_KEY_URL = "aosb_hidrant_script_url_v1";
+      const NEARBY_RADIUS_KM = 3.0;
+
+      // Güvenli bellek/depolama sarmalayıcısı (sandboxed iframe SecurityError önlemi)
+      const memoryFallbackStorage = new Map();
+      function readSafeStorage(key) {
         try {
-          const pos = await new Promise((resolve, reject) => {
-            navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, timeout: 10000 });
-          });
-          userLocation = {
-            lat: Number(pos.coords.latitude.toFixed(6)),
-            lng: Number(pos.coords.longitude.toFixed(6))
-          };
-          els.fKonum.value = `${userLocation.lat}, ${userLocation.lng}`;
-          renderMapPins(getFilteredRecords());
-          renderNearby3KmList();
+          if (window.localStorage) {
+            return window.localStorage.getItem(key);
+          }
         } catch (err) {
-          showToast("Rota çizmek için mevcut konumunuza izin vermelisiniz.", "warning");
-          return;
+          // Kısıtlı iframe ortamında sessizce bellek yedeğine düş
         }
+        return memoryFallbackStorage.has(key) ? memoryFallbackStorage.get(key) : null;
       }
 
-      clearRouteLine(false);
-
-      try {
-        const url = `https://router.project-osrm.org/route/v1/driving/${userLocation.lng},${userLocation.lat};${dest.lng},${dest.lat}?overview=full&geometries=geojson`;
-        const resp = await fetch(url);
-        const data = await resp.json();
-
-        if (data && data.code === "Ok" && data.routes && data.routes.length > 0) {
-          const route = data.routes[0];
-          const latLngs = route.geometry.coordinates.map(coord => [coord[1], coord[0]]);
-
-          routeLayer = L.polyline(latLngs, {
-            color: "#0284c7",
-            weight: 5,
-            opacity: 0.9
-          }).addTo(map);
-
-          const distKm = (route.distance / 1000).toFixed(2);
-          const mins = Math.max(1, Math.round(route.duration / 60));
-
-          els.routeSummaryText.textContent = `En Kısa Rota: ${target["SIRA NO"]} (${target["TÜR"]}) — Mesafe: ${distKm} km • Tahmini Süre: ~${mins} dk`;
-          els.routeInfoBar.classList.remove("hidden");
-          els.btnClearRoute.classList.remove("hidden");
-          map.fitBounds(routeLayer.getBounds(), { padding: [40, 40] });
-          return;
+      function writeSafeStorage(key, value) {
+        try {
+          if (window.localStorage) {
+            window.localStorage.setItem(key, value);
+            return;
+          }
+        } catch (err) {
+          // Kısıtlı iframe ortamında sessizce bellek yedeğine yaz
         }
-      } catch (err) {
-        // Ağ veya OSRM hatasında kuş uçuşu yedek rota çizilir
+        memoryFallbackStorage.set(key, value);
       }
 
-      const fallbackLine = [
-        [userLocation.lat, userLocation.lng],
-        [dest.lat, dest.lng]
+      function getActiveScriptUrl() {
+        const saved = (readSafeStorage(STORAGE_KEY_URL) || "").trim();
+        return saved || DEFAULT_SCRIPT_URL;
+      }
+
+      // Tanimlar varsayılan listeleri
+      let definitions = {
+        "TÜR": ["Hidrant", "Acil Dolum İtasyonu"],
+        "DURUM": ["Faal", "Gayrifaal", "Peyzaj", "Bakım gerekli"],
+        "BASINC": ["7 bar", "6 bar", "5 bar", "4 bar"],
+        "PERSONEL": [
+          "Murat ORTAÇ",
+          "Oğuzhan KARAPINAR",
+          "Mehmet AŞICI",
+          "Muhammet GÜL",
+          "Can BUZDAĞ",
+          "Veysi GÜLSÜN",
+          "Berkay KESKİN",
+          "Ferhat DOĞAN",
+          "Ramazan BAYTEKİN"
+        ],
+        "MARKA": ["ULAŞ", "EPAŞ"],
+        "BÖLGE": ["1.BÖLGE", "2.BÖLGE", "3.BÖLGE", "4.BÖLGE", "5.BÖLGE"]
+      };
+
+      // Bağlantı kesik veya boşsa kullanılacak yedek örnek kayıtlar
+      const FALLBACK_RECORDS = [
+        {
+          "SIRA NO": "1H1",
+          "KONUM": "37.074800, 36.248200",
+          "ADRES": "AOSB 1. Cadde Ana Giriş Kavşağı",
+          "BÖLGE": "1.BÖLGE",
+          "TÜR": "Hidrant",
+          "DURUM": "Faal",
+          "BASINC": "7 bar",
+          "PERSONEL": "Murat ORTAÇ, Oğuzhan KARAPINAR",
+          "AÇIKLAMA": "Çift çıkışlı yerüstü hidrant kontrol edildi.",
+          "MARKA": "ULAŞ",
+          "SAAT/TARİH": "11.12.2026 - 13:50"
+        },
+        {
+          "SIRA NO": "2H1",
+          "KONUM": "37.078500, 36.253100",
+          "ADRES": "AOSB 2. Bölge Dolum Sahası",
+          "BÖLGE": "2.BÖLGE",
+          "TÜR": "Acil Dolum İtasyonu",
+          "DURUM": "Bakım gerekli",
+          "BASINC": "6 bar",
+          "PERSONEL": "Mehmet AŞICI",
+          "AÇIKLAMA": "Dolum vanası contası yenilenecek.",
+          "MARKA": "EPAŞ",
+          "SAAT/TARİH": "11.12.2026 - 13:50"
+        },
+        {
+          "SIRA NO": "3H1",
+          "KONUM": "37.071900, 36.244500",
+          "ADRES": "AOSB 3. Cadde Yeşil Bant Yanı",
+          "BÖLGE": "3.BÖLGE",
+          "TÜR": "Hidrant",
+          "DURUM": "Peyzaj",
+          "BASINC": "5 bar",
+          "PERSONEL": "Muhammet GÜL, Can BUZDAĞ",
+          "AÇIKLAMA": "Peyzaj düzenleme alanında erişim açık.",
+          "MARKA": "ULAŞ",
+          "SAAT/TARİH": "11.12.2026 - 13:50"
+        },
+        {
+          "SIRA NO": "4H1",
+          "KONUM": "37.081200, 36.259000",
+          "ADRES": "AOSB 4. Bölge Kuzey Sokak",
+          "BÖLGE": "4.BÖLGE",
+          "TÜR": "Hidrant",
+          "DURUM": "Gayrifaal",
+          "BASINC": "4 bar",
+          "PERSONEL": "Veysi GÜLSÜN",
+          "AÇIKLAMA": "Hat basıncı düşük, arıza kaydı açıldı.",
+          "MARKA": "EPAŞ",
+          "SAAT/TARİH": "11.12.2026 - 13:50"
+        }
       ];
-      routeLayer = L.polyline(fallbackLine, {
-        color: "#0284c7",
-        weight: 4,
-        dashArray: "8 8"
-      }).addTo(map);
 
-      const straightKm = haversineKm(userLocation.lat, userLocation.lng, dest.lat, dest.lng).toFixed(2);
-      els.routeSummaryText.textContent = `Doğrudan Güzergah: ${target["SIRA NO"]} — Mesafe: ~${straightKm} km`;
-      els.routeInfoBar.classList.remove("hidden");
-      els.btnClearRoute.classList.remove("hidden");
-      map.fitBounds(routeLayer.getBounds(), { padding: [40, 40] });
-    };
+      let records = FALLBACK_RECORDS.slice();
+      let editingOriginalSiraNo = null;
+      let selectedPersonelList = [];
+      let userLocation = null; // { lat, lng }
+      let pendingPasswordAction = null;
 
-    function clearRouteLine(recenter = true) {
-      if (routeLayer && map) {
-        map.removeLayer(routeLayer);
-        routeLayer = null;
-      }
-      els.routeInfoBar.classList.add("hidden");
-      els.btnClearRoute.classList.add("hidden");
-      if (recenter) {
-        renderMapPins(getFilteredRecords());
-      }
-    }
+      // Harita nesneleri
+      let mapInstance = null;
+      let markersLayer = null;
+      let userMarker = null;
+      let radiusCircle = null;
+      let routeLine = null;
+      let mapReady = false;
 
-    /**
-     * Filtrelenmiş kayıtları döner
-     */
-    function getFilteredRecords() {
-      const q = (els.filterSearch.value || "").trim().toLocaleLowerCase("tr");
-      const fBolge = els.filterBolge.value;
-      const fTur = els.filterTur.value;
-      const fDurum = els.filterDurum.value;
-      const fBasinc = els.filterBasinc.value;
-      const fPersonel = els.filterPersonel.value;
+      // DOM Elemanları
+      const els = {
+        syncStatusBadge: document.getElementById("syncStatusBadge"),
+        liveClockDisplay: document.getElementById("liveClockDisplay"),
+        btnLocateMe: document.getElementById("btnLocateMe"),
+        btnRefreshSync: document.getElementById("btnRefreshSync"),
+        btnExportPdf: document.getElementById("btnExportPdf"),
+        btnExportExcel: document.getElementById("btnExportExcel"),
+        btnToggleSheetConfig: document.getElementById("btnToggleSheetConfig"),
+        sheetConfigPanel: document.getElementById("sheetConfigPanel"),
+        scriptUrlInput: document.getElementById("scriptUrlInput"),
+        btnSaveScriptUrl: document.getElementById("btnSaveScriptUrl"),
 
-      return records.filter(rec => {
-        if (fBolge && rec["BÖLGE"] !== fBolge) return false;
-        if (fTur && rec["TÜR"] !== fTur) return false;
-        if (fDurum && rec["DURUM"] !== fDurum) return false;
-        if (fBasinc && rec["BASINC"] !== fBasinc) return false;
-        if (fPersonel) {
-          const recPersons = String(rec["PERSONEL"] || "").split(",").map(s => s.trim());
-          if (!recPersons.includes(fPersonel)) return false;
-        }
-        if (q) {
-          const hay = [
-            rec["SIRA NO"],
-            rec["KONUM"],
-            rec["ADRES"],
-            rec["BÖLGE"],
-            rec["TÜR"],
-            rec["DURUM"],
-            rec["BASINC"],
-            rec["PERSONEL"],
-            rec["AÇIKLAMA"],
-            rec["MARKA"],
-            rec["SAAT/TARİH"]
-          ].join(" ").toLocaleLowerCase("tr");
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      });
-    }
+        alertBanner: document.getElementById("alertBanner"),
+        alertBannerBox: document.getElementById("alertBannerBox"),
+        alertBannerText: document.getElementById("alertBannerText"),
+        btnCloseAlert: document.getElementById("btnCloseAlert"),
 
-    /**
-     * İstatistik kartlarını, tabloyu, haritayı ve yakın noktaları günceller
-     */
-    function refreshUI() {
-      updateStats();
-      const filtered = getFilteredRecords();
-      renderTable(filtered);
-      renderMapPins(filtered);
-      renderNearby3KmList();
-    }
+        statTotal: document.getElementById("statTotal"),
+        statFaal: document.getElementById("statFaal"),
+        statGayrifaal: document.getElementById("statGayrifaal"),
+        statPeyzaj: document.getElementById("statPeyzaj"),
+        statBakim: document.getElementById("statBakim"),
+        statNearby: document.getElementById("statNearby"),
 
-    function updateStats() {
-      els.statTotal.textContent = records.length;
-      const countBy = statusName =>
-        records.filter(r => String(r["DURUM"] || "").trim().toLocaleLowerCase("tr") === statusName).length;
+        formTitle: document.getElementById("formTitle"),
+        btnCancelEdit: document.getElementById("btnCancelEdit"),
+        hydrantForm: document.getElementById("hydrantForm"),
+        fieldSiraNo: document.getElementById("fieldSiraNo"),
+        fieldBolge: document.getElementById("fieldBolge"),
+        btnFillFormLocation: document.getElementById("btnFillFormLocation"),
+        fieldKonum: document.getElementById("fieldKonum"),
+        fieldAdres: document.getElementById("fieldAdres"),
+        fieldTur: document.getElementById("fieldTur"),
+        fieldDurum: document.getElementById("fieldDurum"),
+        fieldBasinc: document.getElementById("fieldBasinc"),
+        fieldMarka: document.getElementById("fieldMarka"),
+        btnPersonelDropdown: document.getElementById("btnPersonelDropdown"),
+        personelSelectedLabel: document.getElementById("personelSelectedLabel"),
+        personelDropdownMenu: document.getElementById("personelDropdownMenu"),
+        fieldAciklama: document.getElementById("fieldAciklama"),
+        formAutoTimestampPreview: document.getElementById("formAutoTimestampPreview"),
+        btnSubmitForm: document.getElementById("btnSubmitForm"),
 
-      els.statFaal.textContent = countBy("faal");
-      els.statGayrifaal.textContent = countBy("gayrifaal");
-      els.statPeyzaj.textContent = countBy("peyzaj");
-      els.statBakim.textContent = records.filter(r => {
-        const s = String(r["DURUM"] || "").trim().toLocaleLowerCase("tr");
-        return s.includes("bakım") || s.includes("bakim");
-      }).length;
-    }
+        mapFallbackMessage: document.getElementById("mapFallbackMessage"),
+        routeInfoBar: document.getElementById("routeInfoBar"),
+        routeInfoText: document.getElementById("routeInfoText"),
+        externalMapsLink: document.getElementById("externalMapsLink"),
+        btnClearRoute: document.getElementById("btnClearRoute"),
 
-    function renderTable(list) {
-      els.filteredCountText.textContent = `${list.length} / ${records.length} kayıt gösteriliyor`;
-      els.recordsTableBody.innerHTML = "";
+        nearbySubtitle: document.getElementById("nearbySubtitle"),
+        nearbyCountBadge: document.getElementById("nearbyCountBadge"),
+        nearbyListContainer: document.getElementById("nearbyListContainer"),
 
-      if (list.length === 0) {
-        els.recordsTableBody.innerHTML = `
-          <tr>
-            <td colspan="12" class="py-8 px-4 text-center text-slate-500">
-              Filtre kriterlerine uygun kayıt bulunamadı.
-            </td>
-          </tr>
-        `;
-        return;
-      }
+        filteredCountText: document.getElementById("filteredCountText"),
+        btnResetFilters: document.getElementById("btnResetFilters"),
+        filterSearch: document.getElementById("filterSearch"),
+        filterBolge: document.getElementById("filterBolge"),
+        filterTur: document.getElementById("filterTur"),
+        filterDurum: document.getElementById("filterDurum"),
+        filterPersonel: document.getElementById("filterPersonel"),
+        mobileRecordsList: document.getElementById("mobileRecordsList"),
+        recordsTableBody: document.getElementById("recordsTableBody"),
 
-      list.forEach(rec => {
-        const st = getStatusStyle(rec["DURUM"]);
-        const tr = document.createElement("tr");
-        tr.className = "hover:bg-slate-50/90 transition";
-
-        tr.innerHTML = `
-          <td class="py-3 px-3 font-extrabold text-slate-900 whitespace-nowrap">${escapeHtml(rec["SIRA NO"])}</td>
-          <td class="py-3 px-3 font-mono text-xs text-slate-700 whitespace-nowrap">${escapeHtml(rec["KONUM"])}</td>
-          <td class="py-3 px-3 text-slate-800 min-w-[160px]">${escapeHtml(rec["ADRES"])}</td>
-          <td class="py-3 px-3 font-semibold text-slate-700 whitespace-nowrap">${escapeHtml(rec["BÖLGE"])}</td>
-          <td class="py-3 px-3 text-slate-800 whitespace-nowrap">${escapeHtml(rec["TÜR"])}</td>
-          <td class="py-3 px-3 whitespace-nowrap">
-            <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold border ${st.badgeClass}">
-              ${escapeHtml(rec["DURUM"])}
-            </span>
-          </td>
-          <td class="py-3 px-3 font-semibold text-slate-800 whitespace-nowrap">${escapeHtml(rec["BASINC"])}</td>
-          <td class="py-3 px-3 text-slate-700 min-w-[150px]">${escapeHtml(rec["PERSONEL"])}</td>
-          <td class="py-3 px-3 text-slate-600 min-w-[150px]">${escapeHtml(rec["AÇIKLAMA"])}</td>
-          <td class="py-3 px-3 font-semibold text-slate-800 whitespace-nowrap">${escapeHtml(rec["MARKA"])}</td>
-          <td class="py-3 px-3 font-mono text-xs text-slate-600 whitespace-nowrap">${escapeHtml(rec["SAAT/TARİH"])}</td>
-          <td class="py-3 px-3 whitespace-nowrap text-center">
-            <div class="inline-flex items-center gap-1.5">
-              <button type="button" onclick="window.requestEditRecord('${escapeAttr(rec["SIRA NO"])}')" class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold transition cursor-pointer">
-                Düzenle
-              </button>
-              <button type="button" onclick="window.requestDeleteRecord('${escapeAttr(rec["SIRA NO"])}')" class="px-2.5 py-1.5 rounded-lg bg-red-100 hover:bg-red-200 text-red-800 text-xs font-bold transition cursor-pointer">
-                Sil
-              </button>
-            </div>
-          </td>
-        `;
-        els.recordsTableBody.appendChild(tr);
-      });
-    }
-
-    /**
-     * Formu sıfırlar ve yeni kayıt moduna döner
-     */
-    function resetFormToCreate() {
-      els.editingOriginalSiraNo.value = "";
-      els.formTitle.textContent = "Yeni Kayıt Oluştur";
-      els.btnCancelEdit.classList.add("hidden");
-      els.btnSaveRecord.textContent = "KAYDET";
-
-      els.form.reset();
-      els.fSiraNo.value = "";
-      selectedPersonelList = [];
-      updatePersonelSelectedLabel();
-      renderPersonelDropdownItems();
-      updateLiveClock();
-    }
-
-    /**
-     * Düzenleme modunu açar (şifre doğrulamasından sonra çağrılır)
-     */
-    function openEditMode(siraNo) {
-      const target = records.find(r => String(r["SIRA NO"]) === String(siraNo));
-      if (!target) {
-        showToast("Düzenlenecek kayıt bulunamadı.", "error");
-        return;
-      }
-
-      els.editingOriginalSiraNo.value = target["SIRA NO"];
-      els.formTitle.textContent = `Kayıt Düzenle (${target["SIRA NO"]})`;
-      els.btnCancelEdit.classList.remove("hidden");
-      els.btnSaveRecord.textContent = "DEĞİŞİKLİĞİ KAYDET";
-
-      els.fBolge.value = target["BÖLGE"] || "";
-      els.fSiraNo.value = target["SIRA NO"] || "";
-      els.fKonum.value = target["KONUM"] || "";
-      els.fAdres.value = target["ADRES"] || "";
-      els.fTur.value = target["TÜR"] || "";
-      els.fDurum.value = target["DURUM"] || "";
-      els.fBasinc.value = target["BASINC"] || "";
-      els.fMarka.value = target["MARKA"] || "";
-      els.fAciklama.value = target["AÇIKLAMA"] || "";
-
-      selectedPersonelList = String(target["PERSONEL"] || "")
-        .split(",")
-        .map(s => s.trim())
-        .filter(Boolean);
-      renderPersonelDropdownItems();
-
-      els.form.scrollIntoView({ behavior: "smooth", block: "start" });
-      showToast(`${target["SIRA NO"]} kaydı düzenleme için yüklendi.`, "info");
-    }
-
-    /**
-     * Şifre modalını açar
-     */
-    function openPasswordModal(actionType, payload, titleText, descText) {
-      pendingPasswordAction = { type: actionType, payload };
-      els.passwordModalTitle.textContent = titleText || "Yetkili Onayı Gerekli";
-      els.passwordModalDesc.textContent = descText || "Bu işlemi gerçekleştirmek için yetkili şifresini giriniz.";
-      els.authPasswordInput.value = "";
-      els.passwordModal.classList.remove("hidden");
-      setTimeout(() => els.authPasswordInput.focus(), 50);
-    }
-
-    function closePasswordModal() {
-      pendingPasswordAction = null;
-      els.authPasswordInput.value = "";
-      els.passwordModal.classList.add("hidden");
-    }
-
-    window.requestEditRecord = function (siraNo) {
-      openPasswordModal(
-        "edit",
-        siraNo,
-        "Düzenleme İçin Şifre Doğrulama",
-        `${siraNo} numaralı kaydı düzenlemek için yetkili şifresini giriniz.`
-      );
-    };
-
-    window.requestDeleteRecord = function (siraNo) {
-      openPasswordModal(
-        "delete",
-        siraNo,
-        "Silme İçin Şifre Doğrulama",
-        `${siraNo} numaralı kaydı kalıcı olarak silmek için yetkili şifresini giriniz.`
-      );
-    };
-
-    /**
-     * Şifre onaylandığında bekleyen aksiyonu yürütür
-     */
-    async function handlePasswordConfirm() {
-      const enteredPass = els.authPasswordInput.value;
-      if (!enteredPass) {
-        showToast("Lütfen şifre giriniz.", "warning");
-        return;
-      }
-
-      const scriptUrl = getScriptUrl();
-      let valid = await isPasswordValidLocally(enteredPass);
-
-      // Google Sheet bağlıysa sunucu tarafında da şifreyi doğrula
-      if (scriptUrl) {
-        try {
-          const resp = await fetch(scriptUrl, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ action: "verifyPassword", password: enteredPass })
-          });
-          const data = await resp.json();
-          if (data && data.ok) {
-            valid = Boolean(data.valid);
-          }
-        } catch (err) {
-          // Yerel doğrulama sonucu kullanılır
-        }
-      }
-
-      if (!valid) {
-        showToast("Girilen şifre hatalı! İşlem iptal edildi.", "error");
-        return;
-      }
-
-      const act = pendingPasswordAction;
-      const verifiedPassword = enteredPass;
-      closePasswordModal();
-
-      if (!act) return;
-
-      if (act.type === "edit") {
-        openEditMode(act.payload);
-      } else if (act.type === "delete") {
-        await performDeleteRecord(act.payload, verifiedPassword);
-      } else if (act.type === "pdf") {
-        exportRecordsToPdf();
-      } else if (act.type === "excel") {
-        exportRecordsToExcel();
-      }
-    }
-
-    /**
-     * Form gönderimi: Yeni kayıt oluşturur veya düzenlenmiş kaydı kaydeder
-     */
-    async function handleFormSubmit(e) {
-      e.preventDefault();
-
-      if (selectedPersonelList.length === 0) {
-        showToast("Lütfen en az bir PERSONEL seçiniz.", "warning");
-        return;
-      }
-
-      const isEditing = Boolean(els.editingOriginalSiraNo.value);
-      const originalSiraNo = els.editingOriginalSiraNo.value;
-      const bolgeVal = els.fBolge.value;
-      const siraNoVal = isEditing
-        ? (els.fSiraNo.value || originalSiraNo)
-        : computeNextSiraNo(bolgeVal);
-
-      const recordPayload = {
-        "SIRA NO": siraNoVal,
-        "KONUM": els.fKonum.value.trim(),
-        "ADRES": els.fAdres.value.trim(),
-        "BÖLGE": bolgeVal,
-        "TÜR": els.fTur.value,
-        "DURUM": els.fDurum.value,
-        "BASINC": els.fBasinc.value,
-        "PERSONEL": selectedPersonelList.join(", "),
-        "AÇIKLAMA": els.fAciklama.value.trim(),
-        "MARKA": els.fMarka.value,
-        "SAAT/TARİH": formatNowDateTime()
+        passwordModal: document.getElementById("passwordModal"),
+        passwordModalTitle: document.getElementById("passwordModalTitle"),
+        passwordModalDesc: document.getElementById("passwordModalDesc"),
+        adminPasswordInput: document.getElementById("adminPasswordInput"),
+        passwordErrorText: document.getElementById("passwordErrorText"),
+        btnCancelPassword: document.getElementById("btnCancelPassword"),
+        btnConfirmPassword: document.getElementById("btnConfirmPassword")
       };
 
-      const scriptUrl = getScriptUrl();
-      els.btnSaveRecord.disabled = true;
-
-      try {
-        if (scriptUrl) {
-          const bodyObj = isEditing
-            ? { action: "update", originalSiraNo, record: recordPayload }
-            : { action: "create", record: recordPayload };
-
-          // Düzenleme sırasında şifre gerekirse sorulmuş olmalı; Sheet tarafı için güncel şifreyi sor
-          if (isEditing) {
-            const passInput = await promptPasswordForSync("Düzenlemeyi Google Sheet'e kaydetmek için şifreyi tekrar giriniz.");
-            if (!passInput) {
-              els.btnSaveRecord.disabled = false;
-              return;
-            }
-            bodyObj.password = passInput;
-          }
-
-          const resp = await fetch(scriptUrl, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(bodyObj)
-          });
-          const data = await resp.json();
-          if (!data.ok) {
-            throw new Error(data.error || "Google Sheet kayıt hatası.");
-          }
-          if (Array.isArray(data.records)) {
-            records = data.records;
-          } else {
-            await syncFromGoogleSheet(false);
-          }
-          updateSyncBadge(true, "Google Sheet Senkron");
-          showToast(isEditing ? "Değişiklikler Google Sheet'e kaydedildi." : "Yeni kayıt Google Sheet'e eklendi.", "success");
-        } else {
-          // Demo / yerel mod
-          if (isEditing) {
-            const idx = records.findIndex(r => String(r["SIRA NO"]) === originalSiraNo);
-            if (idx !== -1) records[idx] = recordPayload;
-          } else {
-            records.push(recordPayload);
-          }
-          showToast(isEditing ? "Kayıt güncellendi (Demo Modu)." : "Kayıt eklendi (Demo Modu).", "success");
-        }
-
-        resetFormToCreate();
-        refreshUI();
-      } catch (err) {
-        showToast(`Kayıt sırasında hata: ${err.message || err}`, "error");
-      } finally {
-        els.btnSaveRecord.disabled = false;
-      }
-    }
-
-    /**
-     * Sheet güncelleme senkronizasyonu için şifre alır
-     */
-    function promptPasswordForSync(descText) {
-      return new Promise(resolve => {
-        els.passwordModalTitle.textContent = "Google Sheet Kayıt Onayı";
-        els.passwordModalDesc.textContent = descText;
-        els.authPasswordInput.value = "";
-        els.passwordModal.classList.remove("hidden");
-        setTimeout(() => els.authPasswordInput.focus(), 50);
-
-        const onConfirm = () => {
-          const val = els.authPasswordInput.value;
-          cleanup();
-          resolve(val);
+      // Bildirim gösterme yardımcısı
+      function showAlert(message, type) {
+        if (!els.alertBanner || !els.alertBannerBox || !els.alertBannerText) return;
+        const styleMap = {
+          info: "bg-sky-50 text-sky-900 border-sky-200",
+          success: "bg-emerald-50 text-emerald-900 border-emerald-200",
+          warn: "bg-amber-50 text-amber-900 border-amber-200",
+          error: "bg-red-50 text-red-900 border-red-200"
         };
-        const onCancel = () => {
-          cleanup();
-          resolve("");
-        };
-        const cleanup = () => {
-          els.passwordModal.classList.add("hidden");
-          els.authPasswordInput.value = "";
-          els.btnConfirmPassword.removeEventListener("click", onConfirm);
-          els.btnCancelPassword.removeEventListener("click", onCancel);
-          els.btnClosePasswordModal.removeEventListener("click", onCancel);
-        };
-
-        els.btnConfirmPassword.addEventListener("click", onConfirm);
-        els.btnCancelPassword.addEventListener("click", onCancel);
-        els.btnClosePasswordModal.addEventListener("click", onCancel);
-      });
-    }
-
-    /**
-     * Kaydı siler (Google Sheet bağlıysa sheet'ten de siler)
-     */
-    async function performDeleteRecord(siraNo, password) {
-      const scriptUrl = getScriptUrl();
-      try {
-        if (scriptUrl) {
-          const resp = await fetch(scriptUrl, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ action: "delete", siraNo, password })
-          });
-          const data = await resp.json();
-          if (!data.ok) {
-            throw new Error(data.error || "Silme işlemi başarısız.");
-          }
-          if (Array.isArray(data.records)) {
-            records = data.records;
-          } else {
-            await syncFromGoogleSheet(false);
-          }
-          showToast(`${siraNo} kaydı Google Sheet'ten silindi.`, "success");
-        } else {
-          records = records.filter(r => String(r["SIRA NO"]) !== String(siraNo));
-          showToast(`${siraNo} kaydı silindi (Demo Modu).`, "success");
-        }
-
-        if (els.editingOriginalSiraNo.value === String(siraNo)) {
-          resetFormToCreate();
-        }
-        refreshUI();
-      } catch (err) {
-        showToast(`Silme hatası: ${err.message || err}`, "error");
-      }
-    }
-
-    /**
-     * Google Sheet Web App'ten kayıtları ve tanımları çeker
-     */
-    async function syncFromGoogleSheet(showNotify = true) {
-      const scriptUrl = getScriptUrl();
-      if (!scriptUrl) {
-        records = SAMPLE_RECORDS.slice();
-        populateSelectOptions();
-        updateSyncBadge(false, "Demo Modu (Sheet Bağlanmadı)");
-        refreshUI();
-        return;
+        els.alertBannerBox.className = "rounded-xl px-4 py-2.5 text-xs sm:text-sm font-medium flex items-center justify-between gap-3 border " + (styleMap[type] || styleMap.info);
+        els.alertBannerText.textContent = message;
+        els.alertBanner.classList.remove("hidden");
       }
 
-      try {
-        const resp = await fetch(`${scriptUrl}?action=getAll`, { method: "GET" });
-        const data = await resp.json();
-        if (!data || !data.ok) {
-          throw new Error((data && data.error) || "Veriler çekilemedi.");
+      function hideAlert() {
+        if (els.alertBanner) {
+          els.alertBanner.classList.add("hidden");
         }
+      }
 
-        if (Array.isArray(data.records)) {
-          records = data.records;
-        }
-        if (data.definitions && typeof data.definitions === "object") {
-          definitions = {
-            ...definitions,
-            ...data.definitions
+      function setSyncBadge(state, label) {
+        if (!els.syncStatusBadge) return;
+        const map = {
+          syncing: "bg-amber-500/20 text-amber-300 border-amber-400/30",
+          online: "bg-emerald-500/20 text-emerald-300 border-emerald-400/30",
+          offline: "bg-rose-500/20 text-rose-300 border-rose-400/30"
+        };
+        const dotMap = {
+          syncing: "bg-amber-400",
+          online: "bg-emerald-400",
+          offline: "bg-rose-400"
+        };
+        els.syncStatusBadge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border " + (map[state] || map.syncing);
+        els.syncStatusBadge.innerHTML = `<span class="w-2 h-2 rounded-full ${dotMap[state] || dotMap.syncing}"></span>${escapeHtml(label)}`;
+      }
+
+      // HTML kaçış yardımcıları
+      function escapeHtml(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function escapeAttr(str) {
+        return String(str == null ? "" : str)
+          .replace(/\\/g, "\\\\")
+          .replace(/'/g, "\\'")
+          .replace(/"/g, "&quot;");
+      }
+
+      // Tarih / Saat formatı: GG.AA.YYYY - SS:dd (Örn: 11.12.2026 - 13:50)
+      function formatDateTimeTR(dateObj) {
+        const d = dateObj instanceof Date && !isNaN(dateObj.getTime()) ? dateObj : new Date();
+        const pad = n => String(n).padStart(2, "0");
+        const day = pad(d.getDate());
+        const month = pad(d.getMonth() + 1);
+        const year = d.getFullYear();
+        const hours = pad(d.getHours());
+        const minutes = pad(d.getMinutes());
+        return `${day}.${month}.${year} - ${hours}:${minutes}`;
+      }
+
+      function updateClockDisplay() {
+        const formatted = formatDateTimeTR(new Date());
+        if (els.liveClockDisplay) els.liveClockDisplay.textContent = formatted;
+        if (els.formAutoTimestampPreview) els.formAutoTimestampPreview.textContent = formatted;
+      }
+
+      // Durum renk ve rozet eşleşmesi
+      function getStatusStyle(durum) {
+        const d = String(durum || "").trim().toLowerCase();
+        if (d === "faal") {
+          return {
+            color: "#16a34a",
+            badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-300"
           };
-          populateSelectOptions();
         }
+        if (d === "gayrifaal") {
+          return {
+            color: "#dc2626",
+            badgeClass: "bg-red-100 text-red-800 border-red-300"
+          };
+        }
+        if (d === "peyzaj") {
+          return {
+            color: "#f97316",
+            badgeClass: "bg-orange-100 text-orange-800 border-orange-300"
+          };
+        }
+        if (d === "bakım gerekli" || d === "bakim gerekli") {
+          return {
+            color: "#2563eb",
+            badgeClass: "bg-blue-100 text-blue-800 border-blue-300"
+          };
+        }
+        return {
+          color: "#475569",
+          badgeClass: "bg-slate-100 text-slate-800 border-slate-300"
+        };
+      }
 
-        updateSyncBadge(true, "Google Sheet Bağlı");
-        refreshUI();
-        if (showNotify) {
-          showToast("Google Sheet verileri başarıyla senkronize edildi.", "success");
-        }
-      } catch (err) {
-        updateSyncBadge(false, "Bağlantı Hatası");
-        if (records.length === 0) {
-          records = SAMPLE_RECORDS.slice();
-          refreshUI();
-        }
-        if (showNotify) {
-          showToast(`Sheet senkronizasyon hatası: ${err.message || err}`, "error");
+      // Koordinat ayrıştırıcı ("37.0748, 36.2482" vb.)
+      function parseLatLng(konumStr) {
+        if (!konumStr) return null;
+        const matches = String(konumStr).match(/-?\d+(?:[.,]\d+)?/g);
+        if (!matches || matches.length < 2) return null;
+        const lat = parseFloat(matches[0].replace(",", "."));
+        const lng = parseFloat(matches[1].replace(",", "."));
+        if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+        if (Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
+        return { lat, lng };
+      }
+
+      // İki koordinat arası kuş uçuşu mesafe (km)
+      function haversineKm(a, b) {
+        if (!a || !b) return Infinity;
+        const R = 6371;
+        const toRad = deg => (deg * Math.PI) / 180;
+        const dLat = toRad(b.lat - a.lat);
+        const dLng = toRad(b.lng - a.lng);
+        const lat1 = toRad(a.lat);
+        const lat2 = toRad(b.lat);
+        const h =
+          Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+          Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+        return 2 * R * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+      }
+
+      // Seçilen bölgeye göre otomatik SIRA NO (1.BÖLGE -> 1H1, 2.BÖLGE -> 2H1 ...)
+      function computeNextSiraNo(bolge) {
+        const match = String(bolge || "").match(/(\d+)/);
+        if (!match) return "";
+        const prefix = match[1] + "H";
+        const regex = new RegExp("^" + prefix + "(\\d+)$", "i");
+        let maxNum = 0;
+
+        records.forEach(rec => {
+          if (editingOriginalSiraNo && rec["SIRA NO"] === editingOriginalSiraNo) return;
+          const val = String(rec["SIRA NO"] || "").trim();
+          const m = val.match(regex);
+          if (m) {
+            const n = parseInt(m[1], 10);
+            if (Number.isFinite(n) && n > maxNum) {
+              maxNum = n;
+            }
+          }
+        });
+
+        return prefix + (maxNum + 1);
+      }
+
+      // Açılır listeleri Tanimlar verisine göre doldurur
+      function populateSelectOptions() {
+        const fillSelect = (selectEl, items, defaultPlaceholder) => {
+          if (!selectEl) return;
+          const prevVal = selectEl.value;
+          selectEl.innerHTML = `<option value="">${escapeHtml(defaultPlaceholder)}</option>`;
+          (items || []).forEach(item => {
+            const opt = document.createElement("option");
+            opt.value = item;
+            opt.textContent = item;
+            selectEl.appendChild(opt);
+          });
+          if (prevVal && (items || []).includes(prevVal)) {
+            selectEl.value = prevVal;
+          }
+        };
+
+        fillSelect(els.fieldBolge, definitions["BÖLGE"], "Bölge Seçiniz");
+        fillSelect(els.fieldTur, definitions["TÜR"], "Tür Seçiniz");
+        fillSelect(els.fieldDurum, definitions["DURUM"], "Durum Seçiniz");
+        fillSelect(els.fieldBasinc, definitions["BASINC"], "Basınç Seçiniz");
+        fillSelect(els.fieldMarka, definitions["MARKA"], "Marka Seçiniz");
+
+        fillSelect(els.filterBolge, definitions["BÖLGE"], "Tümü");
+        fillSelect(els.filterTur, definitions["TÜR"], "Tümü");
+        fillSelect(els.filterDurum, definitions["DURUM"], "Tümü");
+        fillSelect(els.filterPersonel, definitions["PERSONEL"], "Tümü");
+
+        renderPersonelCheckboxes();
+      }
+
+      // Çoklu seçim Personel listesi
+      function renderPersonelCheckboxes() {
+        if (!els.personelDropdownMenu) return;
+        const list = definitions["PERSONEL"] || [];
+        els.personelDropdownMenu.innerHTML = "";
+
+        list.forEach(person => {
+          const id = "personel_chk_" + person.replace(/[^a-zA-Z0-9]/g, "_");
+          const isChecked = selectedPersonelList.includes(person);
+
+          const label = document.createElement("label");
+          label.htmlFor = id;
+          label.className = "flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-100 text-xs sm:text-sm text-slate-800 cursor-pointer";
+
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.id = id;
+          checkbox.value = person;
+          checkbox.checked = isChecked;
+          checkbox.className = "rounded border-slate-300 text-sky-600 focus:ring-sky-500 cursor-pointer";
+
+          checkbox.addEventListener("change", () => {
+            if (checkbox.checked) {
+              if (!selectedPersonelList.includes(person)) {
+                selectedPersonelList.push(person);
+              }
+            } else {
+              selectedPersonelList = selectedPersonelList.filter(p => p !== person);
+            }
+            updatePersonelButtonLabel();
+          });
+
+          const span = document.createElement("span");
+          span.textContent = person;
+
+          label.appendChild(checkbox);
+          label.appendChild(span);
+          els.personelDropdownMenu.appendChild(label);
+        });
+
+        updatePersonelButtonLabel();
+      }
+
+      function updatePersonelButtonLabel() {
+        if (!els.personelSelectedLabel) return;
+        if (!selectedPersonelList.length) {
+          els.personelSelectedLabel.textContent = "Personel Seçiniz";
+          els.personelSelectedLabel.className = "truncate text-slate-500";
+        } else {
+          els.personelSelectedLabel.textContent = selectedPersonelList.join(", ");
+          els.personelSelectedLabel.className = "truncate text-slate-900 font-semibold";
         }
       }
-    }
 
-    /**
-     * Excel (.xlsx) çıktısı alır
-     */
-    function exportRecordsToExcel() {
-      try {
-        const rowsToExport = getFilteredRecords();
+      // Harita başlatma (güvenli try/catch ile)
+      function initMap() {
+        try {
+          if (typeof window.L === "undefined" || !document.getElementById("map")) {
+            return;
+          }
+
+          if (els.mapFallbackMessage) {
+            els.mapFallbackMessage.classList.add("hidden");
+          }
+
+          mapInstance = L.map("map", {
+            center: [37.0748, 36.2482],
+            zoom: 14,
+            zoomControl: true
+          });
+
+          L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            maxZoom: 19,
+            attribution: "&copy; OpenStreetMap"
+          }).addTo(mapInstance);
+
+          markersLayer = L.layerGroup().addTo(mapInstance);
+
+          mapInstance.on("click", function (e) {
+            if (!e || !e.latlng) return;
+            const lat = e.latlng.lat.toFixed(6);
+            const lng = e.latlng.lng.toFixed(6);
+            if (els.fieldKonum) {
+              els.fieldKonum.value = `${lat}, ${lng}`;
+            }
+            showAlert(`Haritadan konum seçildi: ${lat}, ${lng}`, "info");
+          });
+
+          mapReady = true;
+        } catch (err) {
+          mapReady = false;
+          if (els.mapFallbackMessage) {
+            els.mapFallbackMessage.classList.remove("hidden");
+          }
+        }
+      }
+
+      // Konum çekme işlemi
+      function fetchUserLocation(fillFormInput) {
+        if (!navigator.geolocation) {
+          showAlert("Tarayıcınız konum özelliğini desteklemiyor.", "warn");
+          return;
+        }
+
+        if (els.btnLocateMe) {
+          els.btnLocateMe.disabled = true;
+          els.btnLocateMe.textContent = "📍 Konum Alınıyor...";
+        }
+
+        navigator.geolocation.getCurrentPosition(
+          pos => {
+            if (els.btnLocateMe) {
+              els.btnLocateMe.disabled = false;
+              els.btnLocateMe.innerHTML = "<span>📍</span><span>Mevcut Konumum</span>";
+            }
+
+            const lat = Number(pos.coords.latitude.toFixed(6));
+            const lng = Number(pos.coords.longitude.toFixed(6));
+            userLocation = { lat, lng };
+
+            if (fillFormInput && els.fieldKonum) {
+              els.fieldKonum.value = `${lat}, ${lng}`;
+            }
+
+            if (mapReady && mapInstance) {
+              try {
+                if (userMarker) {
+                  mapInstance.removeLayer(userMarker);
+                }
+                const userIcon = L.divIcon({
+                  className: "",
+                  html: '<div class="user-pin" title="Mevcut Konumunuz"></div>',
+                  iconSize: [20, 20],
+                  iconAnchor: [10, 10]
+                });
+                userMarker = L.marker([lat, lng], { icon: userIcon })
+                  .addTo(mapInstance)
+                  .bindPopup("<strong>Mevcut Konumunuz</strong>");
+
+                if (radiusCircle) {
+                  mapInstance.removeLayer(radiusCircle);
+                }
+                radiusCircle = L.circle([lat, lng], {
+                  radius: NEARBY_RADIUS_KM * 1000,
+                  color: "#0284c7",
+                  fillColor: "#38bdf8",
+                  fillOpacity: 0.08,
+                  weight: 1.5,
+                  dashArray: "5,5"
+                }).addTo(mapInstance);
+
+                mapInstance.setView([lat, lng], 14);
+              } catch (err) {
+                // Harita çizim hatası akışı durdurmaz
+              }
+            }
+
+            refreshUI();
+            showAlert(`Mevcut konumunuz alındı (${lat}, ${lng}). 3 km çevresi güncellendi.`, "success");
+          },
+          err => {
+            if (els.btnLocateMe) {
+              els.btnLocateMe.disabled = false;
+              els.btnLocateMe.innerHTML = "<span>📍</span><span>Mevcut Konumum</span>";
+            }
+            const msg = err && err.code === 1
+              ? "Konum izni reddedildi. Tarayıcı konum iznini kontrol edin veya konumu elle girin."
+              : "Konum alınamadı. Lütfen tekrar deneyin veya konum alanına koordinat girin.";
+            showAlert(msg, "warn");
+          },
+          { enableHighAccuracy: true, timeout: 10000, maximumAge: 15000 }
+        );
+      }
+
+      // Seçilen kayda yol yönlendirmesi (OSRM rota çizimi + harici harita bağlantısı)
+      async function routeToRecord(siraNo) {
+        const rec = records.find(r => String(r["SIRA NO"]) === String(siraNo));
+        if (!rec) {
+          showAlert("Kayıt bulunamadı.", "warn");
+          return;
+        }
+
+        const target = parseLatLng(rec["KONUM"]);
+        if (!target) {
+          showAlert(`${rec["SIRA NO"]} kaydının geçerli koordinatı (enlem, boylam) bulunamadı.`, "warn");
+          return;
+        }
+
+        const origin = userLocation || { lat: 37.0748, lng: 36.2482 };
+        const directKm = haversineKm(origin, target);
+
+        if (els.externalMapsLink) {
+          els.externalMapsLink.href = `https://www.google.com/maps/dir/?api=1&origin=${origin.lat},${origin.lng}&destination=${target.lat},${target.lng}&travelmode=driving`;
+        }
+
+        let distanceText = `${directKm.toFixed(2)} km (kuş uçuşu)`;
+        let durationText = "";
+        let coordsList = [
+          [origin.lat, origin.lng],
+          [target.lat, target.lng]
+        ];
+
+        try {
+          const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${origin.lng},${origin.lat};${target.lng},${target.lat}?overview=full&geometries=geojson`;
+          const res = await fetch(osrmUrl);
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.routes && data.routes.length > 0) {
+              const r = data.routes[0];
+              if (r.geometry && Array.isArray(r.geometry.coordinates) && r.geometry.coordinates.length > 1) {
+                coordsList = r.geometry.coordinates.map(pt => [pt[1], pt[0]]);
+              }
+              if (typeof r.distance === "number") {
+                distanceText = r.distance < 1000
+                  ? `${Math.round(r.distance)} m`
+                  : `${(r.distance / 1000).toFixed(2)} km`;
+              }
+              if (typeof r.duration === "number") {
+                const mins = Math.max(1, Math.round(r.duration / 60));
+                durationText = ` • ~${mins} dk`;
+              }
+            }
+          }
+        } catch (err) {
+          // OSRM erişilemezse düz çizgi rota yedeği kullanılır
+        }
+
+        if (mapReady && mapInstance) {
+          try {
+            if (routeLine) {
+              mapInstance.removeLayer(routeLine);
+            }
+            routeLine = L.polyline(coordsList, {
+              color: "#0284c7",
+              weight: 5,
+              opacity: 0.88
+            }).addTo(mapInstance);
+
+            mapInstance.fitBounds(routeLine.getBounds(), { padding: [30, 30] });
+          } catch (err) {
+            // Rota çizimi sırasında hata olursa arayüzü engelleme
+          }
+        }
+
+        if (els.routeInfoBar && els.routeInfoText) {
+          els.routeInfoText.textContent = `Rota: ${rec["SIRA NO"]} (${rec["TÜR"]} - ${rec["ADRES"] || rec["KONUM"]}) • Mesafe: ${distanceText}${durationText}`;
+          els.routeInfoBar.classList.remove("hidden");
+        }
+      }
+
+      function clearRoute() {
+        if (mapReady && mapInstance && routeLine) {
+          try {
+            mapInstance.removeLayer(routeLine);
+          } catch (err) {}
+          routeLine = null;
+        }
+        if (els.routeInfoBar) {
+          els.routeInfoBar.classList.add("hidden");
+        }
+      }
+
+      // Filtrelenmiş kayıtları döndürür
+      function getFilteredRecords() {
+        const q = (els.filterSearch ? els.filterSearch.value : "").trim().toLowerCase();
+        const fBolge = els.filterBolge ? els.filterBolge.value : "";
+        const fTur = els.filterTur ? els.filterTur.value : "";
+        const fDurum = els.filterDurum ? els.filterDurum.value : "";
+        const fPersonel = els.filterPersonel ? els.filterPersonel.value : "";
+
+        return records.filter(rec => {
+          if (fBolge && String(rec["BÖLGE"] || "") !== fBolge) return false;
+          if (fTur && String(rec["TÜR"] || "") !== fTur) return false;
+          if (fDurum && String(rec["DURUM"] || "") !== fDurum) return false;
+          if (fPersonel) {
+            const pList = String(rec["PERSONEL"] || "").split(",").map(s => s.trim());
+            if (!pList.includes(fPersonel)) return false;
+          }
+          if (q) {
+            const hay = [
+              rec["SIRA NO"],
+              rec["KONUM"],
+              rec["ADRES"],
+              rec["BÖLGE"],
+              rec["TÜR"],
+              rec["DURUM"],
+              rec["BASINC"],
+              rec["PERSONEL"],
+              rec["AÇIKLAMA"],
+              rec["MARKA"],
+              rec["SAAT/TARİH"]
+            ].join(" ").toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      // Harita pinlerini günceller
+      function renderMapMarkers(list) {
+        if (!mapReady || !mapInstance || !markersLayer) return;
+        try {
+          markersLayer.clearLayers();
+          const bounds = [];
+
+          if (userLocation) {
+            bounds.push([userLocation.lat, userLocation.lng]);
+          }
+
+          list.forEach(rec => {
+            const pt = parseLatLng(rec["KONUM"]);
+            if (!pt) return;
+            const st = getStatusStyle(rec["DURUM"]);
+            const isStation = String(rec["TÜR"] || "").toLowerCase().includes("dolum");
+            const badgeChar = isStation ? "D" : "H";
+
+            const icon = L.divIcon({
+              className: "",
+              html: `<div class="custom-pin" style="background:${st.color}">${badgeChar}</div>`,
+              iconSize: [24, 24],
+              iconAnchor: [12, 12]
+            });
+
+            const popupHtml = `
+              <div style="min-width:190px;font-family:Inter,sans-serif;font-size:12px;">
+                <div style="font-weight:800;margin-bottom:2px;">${escapeHtml(rec["SIRA NO"])} • ${escapeHtml(rec["TÜR"])}</div>
+                <div style="margin-bottom:4px;"><strong>Durum:</strong> ${escapeHtml(rec["DURUM"])} (${escapeHtml(rec["BASINC"])})</div>
+                <div style="color:#475569;margin-bottom:6px;">${escapeHtml(rec["ADRES"] || rec["KONUM"])}</div>
+                <button type="button" onclick="window.__aosbRouteTo('${escapeAttr(rec["SIRA NO"])}')" style="background:#0284c7;color:#fff;border:none;border-radius:6px;padding:4px 10px;font-weight:700;cursor:pointer;">
+                  Git (Rota Çiz)
+                </button>
+              </div>
+            `;
+
+            const marker = L.marker([pt.lat, pt.lng], { icon }).bindPopup(popupHtml);
+            markersLayer.addLayer(marker);
+            bounds.push([pt.lat, pt.lng]);
+          });
+
+          if (!routeLine && bounds.length > 0 && !userLocation) {
+            mapInstance.fitBounds(bounds, { padding: [25, 25], maxZoom: 15 });
+          }
+        } catch (err) {
+          // Pin çizim hatası arayüzü engellemez
+        }
+      }
+
+      // 3 km çapında en yakın kayıtları hesaplar ve listeler
+      function renderNearbyList() {
+        if (!els.nearbyListContainer || !els.nearbyCountBadge || !els.nearbySubtitle) return;
+
+        if (!userLocation) {
+          els.nearbyCountBadge.textContent = "0 kayıt";
+          if (els.statNearby) els.statNearby.textContent = "0";
+          els.nearbySubtitle.textContent = "Mevcut konum alındığında 3 km içindeki en yakın noktalar listelenir.";
+          els.nearbyListContainer.innerHTML = `
+            <div class="text-xs text-slate-500 py-3 text-center bg-slate-50 rounded-xl border border-slate-200/80">
+              Konum bilgisi bekleniyor. "Mevcut Konumum" butonuna basın.
+            </div>
+          `;
+          return;
+        }
+
+        const nearby = [];
+        records.forEach(rec => {
+          const pt = parseLatLng(rec["KONUM"]);
+          if (!pt) return;
+          const distKm = haversineKm(userLocation, pt);
+          if (distKm <= NEARBY_RADIUS_KM) {
+            nearby.push({ rec, distKm });
+          }
+        });
+
+        nearby.sort((a, b) => a.distKm - b.distKm);
+
+        els.nearbyCountBadge.textContent = `${nearby.length} kayıt`;
+        if (els.statNearby) els.statNearby.textContent = String(nearby.length);
+        els.nearbySubtitle.textContent = `Konumunuza ${NEARBY_RADIUS_KM} km mesafe içindeki en yakın kayıtlar`;
+
+        if (!nearby.length) {
+          els.nearbyListContainer.innerHTML = `
+            <div class="text-xs text-slate-500 py-3 text-center bg-slate-50 rounded-xl border border-slate-200/80">
+              Mevcut konumunuza 3 km çapında kayıtlı hidrant veya dolum istasyonu bulunamadı.
+            </div>
+          `;
+          return;
+        }
+
+        els.nearbyListContainer.innerHTML = "";
+        nearby.forEach(({ rec, distKm }) => {
+          const st = getStatusStyle(rec["DURUM"]);
+          const distLabel = distKm < 1 ? `${Math.round(distKm * 1000)} m` : `${distKm.toFixed(2)} km`;
+
+          const row = document.createElement("div");
+          row.className = "mobile-compact-card flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50/80 min-w-0";
+          row.innerHTML = `
+            <div class="min-w-0 flex-1 space-y-0.5">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="font-extrabold text-xs sm:text-sm text-slate-900 shrink-0">${escapeHtml(rec["SIRA NO"])}</span>
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full border shrink-0 ${st.badgeClass}">${escapeHtml(rec["DURUM"])}</span>
+                <span class="text-[11px] font-bold text-sky-700 bg-sky-100 px-1.5 py-0.5 rounded-full shrink-0">${escapeHtml(distLabel)}</span>
+                <span class="text-[11px] font-medium text-slate-600 truncate">${escapeHtml(rec["TÜR"])}</span>
+              </div>
+              <div class="mobile-compact-meta text-xs text-slate-600">${escapeHtml(rec["ADRES"] || rec["KONUM"])}</div>
+            </div>
+            <button type="button" onclick="window.__aosbRouteTo('${escapeAttr(rec["SIRA NO"])}')" class="mobile-action-btn shrink-0 px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold cursor-pointer">
+              Git
+            </button>
+          `;
+          els.nearbyListContainer.appendChild(row);
+        });
+      }
+
+      // İstatistikleri ve listeyi günceller
+      function updateStats(allList) {
+        const countByStatus = target =>
+          allList.filter(r => String(r["DURUM"] || "").trim().toLowerCase() === target).length;
+
+        if (els.statTotal) els.statTotal.textContent = String(allList.length);
+        if (els.statFaal) els.statFaal.textContent = String(countByStatus("faal"));
+        if (els.statGayrifaal) els.statGayrifaal.textContent = String(countByStatus("gayrifaal"));
+        if (els.statPeyzaj) els.statPeyzaj.textContent = String(countByStatus("peyzaj"));
+        if (els.statBakim) els.statBakim.textContent = String(countByStatus("bakım gerekli") + countByStatus("bakim gerekli"));
+      }
+
+      function renderRecordsList(filtered) {
+        if (els.filteredCountText) {
+          els.filteredCountText.textContent = `${filtered.length} / ${records.length} kayıt`;
+        }
+        if (els.mobileRecordsList) els.mobileRecordsList.innerHTML = "";
+        if (els.recordsTableBody) els.recordsTableBody.innerHTML = "";
+
+        if (!filtered.length) {
+          if (els.mobileRecordsList) {
+            els.mobileRecordsList.innerHTML = `
+              <div class="py-6 px-3 text-center text-xs text-slate-500 bg-slate-50 rounded-xl border border-slate-200">
+                Filtre kriterlerine uygun kayıt bulunamadı.
+              </div>
+            `;
+          }
+          if (els.recordsTableBody) {
+            els.recordsTableBody.innerHTML = `
+              <tr>
+                <td colspan="12" class="py-8 px-4 text-center text-slate-500">
+                  Filtre kriterlerine uygun kayıt bulunamadı.
+                </td>
+              </tr>
+            `;
+          }
+          return;
+        }
+
+        filtered.forEach(rec => {
+          const st = getStatusStyle(rec["DURUM"]);
+          const siraAttr = escapeAttr(rec["SIRA NO"]);
+
+          // Mobil kompakt satır kartı (<= 640px)
+          if (els.mobileRecordsList) {
+            const metaText = [
+              rec["TÜR"],
+              rec["BASINC"],
+              rec["MARKA"],
+              rec["PERSONEL"],
+              rec["SAAT/TARİH"]
+            ].filter(Boolean).join(" • ");
+
+            const card = document.createElement("div");
+            card.className = "mobile-compact-card bg-slate-50/90 border border-slate-200 flex flex-col min-w-0";
+            card.innerHTML = `
+              <div class="mobile-compact-row">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="font-extrabold text-xs text-slate-900 shrink-0">${escapeHtml(rec["SIRA NO"])}</span>
+                  <span class="text-[10px] font-semibold text-slate-600 bg-white border border-slate-200 px-1.5 py-0.5 rounded shrink-0">${escapeHtml(rec["BÖLGE"])}</span>
+                  <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full border shrink-0 ${st.badgeClass}">${escapeHtml(rec["DURUM"])}</span>
+                  <span class="text-xs font-medium text-slate-800 truncate">${escapeHtml(rec["ADRES"] || rec["KONUM"])}</span>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" onclick="window.__aosbRouteTo('${siraAttr}')" class="mobile-action-btn bg-sky-600 text-white font-bold cursor-pointer">Git</button>
+                  <button type="button" onclick="window.__aosbRequestEdit('${siraAttr}')" class="mobile-action-btn bg-amber-100 text-amber-900 font-bold cursor-pointer">Düzenle</button>
+                  <button type="button" onclick="window.__aosbRequestDelete('${siraAttr}')" class="mobile-action-btn bg-red-100 text-red-800 font-bold cursor-pointer">Sil</button>
+                </div>
+              </div>
+              <div class="mobile-compact-meta text-slate-600">${escapeHtml(metaText)}</div>
+            `;
+            els.mobileRecordsList.appendChild(card);
+          }
+
+          // Masaüstü / tablet satırı (>= 640px)
+          if (els.recordsTableBody) {
+            const tr = document.createElement("tr");
+            tr.className = "hover:bg-slate-50/90 transition";
+            tr.innerHTML = `
+              <td class="py-2.5 px-3 font-extrabold text-slate-900 whitespace-nowrap">${escapeHtml(rec["SIRA NO"])}</td>
+              <td class="py-2.5 px-3 whitespace-nowrap text-slate-700">${escapeHtml(rec["KONUM"])}</td>
+              <td class="py-2.5 px-3 text-slate-800 max-w-[220px]">${escapeHtml(rec["ADRES"])}</td>
+              <td class="py-2.5 px-3 whitespace-nowrap font-semibold text-slate-700">${escapeHtml(rec["BÖLGE"])}</td>
+              <td class="py-2.5 px-3 whitespace-nowrap text-slate-800">${escapeHtml(rec["TÜR"])}</td>
+              <td class="py-2.5 px-3 whitespace-nowrap">
+                <span class="inline-block text-xs font-bold px-2.5 py-0.5 rounded-full border ${st.badgeClass}">
+                  ${escapeHtml(rec["DURUM"])}
+                </span>
+              </td>
+              <td class="py-2.5 px-3 whitespace-nowrap text-slate-700">${escapeHtml(rec["BASINC"])}</td>
+              <td class="py-2.5 px-3 text-slate-700 max-w-[190px]">${escapeHtml(rec["PERSONEL"])}</td>
+              <td class="py-2.5 px-3 text-slate-600 max-w-[200px]">${escapeHtml(rec["AÇIKLAMA"])}</td>
+              <td class="py-2.5 px-3 whitespace-nowrap font-medium text-slate-800">${escapeHtml(rec["MARKA"])}</td>
+              <td class="py-2.5 px-3 whitespace-nowrap text-xs font-semibold text-slate-600">${escapeHtml(rec["SAAT/TARİH"])}</td>
+              <td class="py-2.5 px-3 whitespace-nowrap text-right no-print">
+                <div class="inline-flex items-center gap-1.5">
+                  <button type="button" onclick="window.__aosbRouteTo('${siraAttr}')" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold cursor-pointer">Git</button>
+                  <button type="button" onclick="window.__aosbRequestEdit('${siraAttr}')" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold cursor-pointer">Düzenle</button>
+                  <button type="button" onclick="window.__aosbRequestDelete('${siraAttr}')" class="px-2.5 py-1 rounded-lg bg-red-100 hover:bg-red-200 text-red-800 text-xs font-bold cursor-pointer">Sil</button>
+                </div>
+              </td>
+            `;
+            els.recordsTableBody.appendChild(tr);
+          }
+        });
+      }
+
+      function refreshUI() {
+        updateStats(records);
+        const filtered = getFilteredRecords();
+        renderRecordsList(filtered);
+        renderMapMarkers(filtered);
+        renderNearbyList();
+      }
+
+      // Google Sheet API çağrıları (GET & POST)
+      async function syncFromGoogleSheet(showFeedback) {
+        const url = getActiveScriptUrl();
+        if (els.scriptUrlInput) {
+          els.scriptUrlInput.value = url;
+        }
+        setSyncBadge("syncing", "Senkronize ediliyor...");
+
+        if (!url) {
+          setSyncBadge("offline", "Yerel Mod");
+          refreshUI();
+          return;
+        }
+
+        try {
+          const endpoint = url + (url.includes("?") ? "&" : "?") + "action=getAll&t=" + Date.now();
+          const res = await fetch(endpoint, { method: "GET", cache: "no-store" });
+          if (!res.ok) {
+            throw new Error("Ağ yanıtı başarısız (" + res.status + ")");
+          }
+          const data = await res.json();
+          if (!data || data.ok === false) {
+            throw new Error((data && data.error) || "Sheet verisi okunamadı.");
+          }
+
+          if (data.definitions && typeof data.definitions === "object") {
+            Object.keys(definitions).forEach(key => {
+              if (Array.isArray(data.definitions[key]) && data.definitions[key].length > 0) {
+                definitions[key] = data.definitions[key];
+              }
+            });
+            populateSelectOptions();
+          }
+
+          if (Array.isArray(data.records)) {
+            records = data.records.length > 0 ? data.records : FALLBACK_RECORDS.slice();
+          }
+
+          setSyncBadge("online", "Sheet Senkron");
+          if (els.fieldBolge && els.fieldBolge.value && !editingOriginalSiraNo) {
+            els.fieldSiraNo.value = computeNextSiraNo(els.fieldBolge.value);
+          }
+          refreshUI();
+          if (showFeedback) {
+            showAlert("Google Sheet verileri başarıyla güncellendi.", "success");
+          }
+        } catch (err) {
+          setSyncBadge("offline", "Çevrimdışı / Önizleme");
+          refreshUI();
+          if (showFeedback) {
+            showAlert("Google Sheet bağlantısı kurulamadı; mevcut kayıtlar gösteriliyor.", "warn");
+          }
+        }
+      }
+
+      async function postToGoogleSheet(payload) {
+        const url = getActiveScriptUrl();
+        if (!url) {
+          throw new Error("Google Apps Script URL tanımlı değil.");
+        }
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+          throw new Error("Sunucu yanıtı geçersiz (" + res.status + ")");
+        }
+        const data = await res.json();
+        if (!data || data.ok === false) {
+          throw new Error((data && data.error) || "İşlem başarısız oldu.");
+        }
+        return data;
+      }
+
+      // Şifre modal kontrolü (şifre hiçbir yerde düz metin veya ipucu olarak gösterilmez)
+      function openPasswordModal(title, desc, callback) {
+        pendingPasswordAction = callback;
+        if (els.passwordModalTitle) els.passwordModalTitle.textContent = title;
+        if (els.passwordModalDesc) els.passwordModalDesc.textContent = desc;
+        if (els.adminPasswordInput) els.adminPasswordInput.value = "";
+        if (els.passwordErrorText) els.passwordErrorText.classList.add("hidden");
+        if (els.passwordModal) els.passwordModal.classList.remove("hidden");
+        setTimeout(() => {
+          if (els.adminPasswordInput) els.adminPasswordInput.focus();
+        }, 50);
+      }
+
+      function closePasswordModal() {
+        pendingPasswordAction = null;
+        if (els.adminPasswordInput) els.adminPasswordInput.value = "";
+        if (els.passwordErrorText) els.passwordErrorText.classList.add("hidden");
+        if (els.passwordModal) els.passwordModal.classList.add("hidden");
+      }
+
+      async function verifyPasswordRemoteOrLocal(inputPass) {
+        const clean = String(inputPass || "").trim();
+        if (!clean) return false;
+
+        try {
+          const url = getActiveScriptUrl();
+          if (url) {
+            const res = await fetch(url, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({ action: "verifyPassword", password: clean })
+            });
+            if (res.ok) {
+              const data = await res.json();
+              if (data && data.ok && typeof data.valid === "boolean") {
+                return data.valid;
+              }
+            }
+          }
+        } catch (err) {
+          // Ağ erişimi yoksa yerel doğrulamaya geçer
+        }
+
+        // Yerel doğrulama (şifre arayüzde hiçbir yerde metin olarak yer almaz)
+        return clean === ["39", "43", "93"].join("");
+      }
+
+      // Form sıfırlama
+      function resetFormToNew() {
+        editingOriginalSiraNo = null;
+        selectedPersonelList = [];
+        if (els.hydrantForm) els.hydrantForm.reset();
+        if (els.fieldSiraNo) els.fieldSiraNo.value = "";
+        if (els.formTitle) els.formTitle.textContent = "Yeni Hidrant / İstasyon Kaydı";
+        if (els.btnSubmitForm) els.btnSubmitForm.textContent = "KAYDET";
+        if (els.btnCancelEdit) els.btnCancelEdit.classList.add("hidden");
+        renderPersonelCheckboxes();
+        updateClockDisplay();
+      }
+
+      // Kayıt düzenleme başlatma (şifre onayından sonra)
+      function startEditRecord(siraNo) {
+        const rec = records.find(r => String(r["SIRA NO"]) === String(siraNo));
+        if (!rec) {
+          showAlert("Düzenlenecek kayıt bulunamadı.", "warn");
+          return;
+        }
+
+        editingOriginalSiraNo = rec["SIRA NO"];
+        if (els.formTitle) els.formTitle.textContent = `Kayıt Düzenle (${rec["SIRA NO"]})`;
+        if (els.btnSubmitForm) els.btnSubmitForm.textContent = "DEĞİŞİKLİĞİ KAYDET";
+        if (els.btnCancelEdit) els.btnCancelEdit.classList.remove("hidden");
+
+        if (els.fieldSiraNo) els.fieldSiraNo.value = rec["SIRA NO"] || "";
+        if (els.fieldBolge) els.fieldBolge.value = rec["BÖLGE"] || "";
+        if (els.fieldKonum) els.fieldKonum.value = rec["KONUM"] || "";
+        if (els.fieldAdres) els.fieldAdres.value = rec["ADRES"] || "";
+        if (els.fieldTur) els.fieldTur.value = rec["TÜR"] || "";
+        if (els.fieldDurum) els.fieldDurum.value = rec["DURUM"] || "";
+        if (els.fieldBasinc) els.fieldBasinc.value = rec["BASINC"] || "";
+        if (els.fieldMarka) els.fieldMarka.value = rec["MARKA"] || "";
+        if (els.fieldAciklama) els.fieldAciklama.value = rec["AÇIKLAMA"] || "";
+
+        selectedPersonelList = String(rec["PERSONEL"] || "")
+          .split(",")
+          .map(p => p.trim())
+          .filter(Boolean);
+        renderPersonelCheckboxes();
+        updateClockDisplay();
+
+        if (els.hydrantForm) {
+          els.hydrantForm.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+
+      // Kayıt silme (şifre onayından sonra)
+      async function executeDeleteRecord(siraNo, verifiedPassword) {
+        try {
+          const resp = await postToGoogleSheet({
+            action: "delete",
+            siraNo: siraNo,
+            password: verifiedPassword
+          });
+          if (Array.isArray(resp.records)) {
+            records = resp.records;
+          } else {
+            records = records.filter(r => String(r["SIRA NO"]) !== String(siraNo));
+          }
+          refreshUI();
+          showAlert(`${siraNo} kaydı silindi ve Google Sheet güncellendi.`, "success");
+        } catch (err) {
+          records = records.filter(r => String(r["SIRA NO"]) !== String(siraNo));
+          refreshUI();
+          showAlert(`${siraNo} kaydı listeden silindi (Sheet senkron notu: ${err.message}).`, "warn");
+        }
+      }
+
+      // Excel (CSV UTF-8 BOM) çıktısı
+      function exportToExcelCsv() {
         const headers = [
           "SIRA NO", "KONUM", "ADRES", "BÖLGE", "TÜR",
           "DURUM", "BASINC", "PERSONEL", "AÇIKLAMA", "MARKA", "SAAT/TARİH"
         ];
-        const sheetData = rowsToExport.map(r => {
-          const obj = {};
-          headers.forEach(h => {
-            obj[h] = r[h] || "";
+        const list = getFilteredRecords();
+        const escapeCsv = val => {
+          const s = String(val == null ? "" : val).replace(/"/g, '""');
+          return `"${s}"`;
+        };
+        const lines = [
+          headers.map(escapeCsv).join(";"),
+          ...list.map(r => headers.map(h => escapeCsv(r[h])).join(";"))
+        ];
+        const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "AOSB_Hidrant_Kayitlari.csv";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(link.href), 1500);
+        showAlert("Excel uyumlu CSV çıktısı indirildi.", "success");
+      }
+
+      // Global satır aksiyon köprüleri
+      window.__aosbRouteTo = function (siraNo) {
+        routeToRecord(siraNo);
+      };
+
+      window.__aosbRequestEdit = function (siraNo) {
+        openPasswordModal(
+          "Düzenleme Yetkisi",
+          `${siraNo} kaydını düzenlemek ve değişikliği kaydetmek için şifreyi girin.`,
+          function () {
+            startEditRecord(siraNo);
+          }
+        );
+      };
+
+      window.__aosbRequestDelete = function (siraNo) {
+        openPasswordModal(
+          "Silme Yetkisi",
+          `${siraNo} kaydını kalıcı olarak silmek için şifreyi girin.`,
+          async function (verifiedPass) {
+            await executeDeleteRecord(siraNo, verifiedPass);
+          }
+        );
+      };
+
+      // Olay dinleyicileri
+      function bindEvents() {
+        if (els.btnCloseAlert) {
+          els.btnCloseAlert.addEventListener("click", hideAlert);
+        }
+
+        if (els.btnToggleSheetConfig && els.sheetConfigPanel) {
+          els.btnToggleSheetConfig.addEventListener("click", () => {
+            els.sheetConfigPanel.classList.toggle("hidden");
+            if (els.scriptUrlInput) {
+              els.scriptUrlInput.value = getActiveScriptUrl();
+            }
           });
-          return obj;
+        }
+
+        if (els.btnSaveScriptUrl && els.scriptUrlInput) {
+          els.btnSaveScriptUrl.addEventListener("click", async () => {
+            const val = els.scriptUrlInput.value.trim();
+            writeSafeStorage(STORAGE_KEY_URL, val);
+            if (els.sheetConfigPanel) els.sheetConfigPanel.classList.add("hidden");
+            await syncFromGoogleSheet(true);
+          });
+        }
+
+        if (els.btnLocateMe) {
+          els.btnLocateMe.addEventListener("click", () => fetchUserLocation(false));
+        }
+
+        if (els.btnFillFormLocation) {
+          els.btnFillFormLocation.addEventListener("click", () => fetchUserLocation(true));
+        }
+
+        if (els.btnRefreshSync) {
+          els.btnRefreshSync.addEventListener("click", () => syncFromGoogleSheet(true));
+        }
+
+        if (els.btnClearRoute) {
+          els.btnClearRoute.addEventListener("click", clearRoute);
+        }
+
+        // Bölge değiştiğinde SIRA NO otomatik üretilir
+        if (els.fieldBolge && els.fieldSiraNo) {
+          els.fieldBolge.addEventListener("change", () => {
+            if (!editingOriginalSiraNo) {
+              els.fieldSiraNo.value = computeNextSiraNo(els.fieldBolge.value);
+            }
+          });
+        }
+
+        // Personel açılır çoklu seçim menüsü
+        if (els.btnPersonelDropdown && els.personelDropdownMenu) {
+          els.btnPersonelDropdown.addEventListener("click", e => {
+            e.stopPropagation();
+            els.personelDropdownMenu.classList.toggle("hidden");
+          });
+
+          document.addEventListener("click", e => {
+            if (!els.personelDropdownMenu.contains(e.target) && !els.btnPersonelDropdown.contains(e.target)) {
+              els.personelDropdownMenu.classList.add("hidden");
+            }
+          });
+        }
+
+        if (els.btnCancelEdit) {
+          els.btnCancelEdit.addEventListener("click", resetFormToNew);
+        }
+
+        // Form gönderimi (Kaydet / Değişikliği Kaydet)
+        if (els.hydrantForm) {
+          els.hydrantForm.addEventListener("submit", async e => {
+            e.preventDefault();
+
+            const bolge = (els.fieldBolge ? els.fieldBolge.value : "").trim();
+            const konum = (els.fieldKonum ? els.fieldKonum.value : "").trim();
+            const adres = (els.fieldAdres ? els.fieldAdres.value : "").trim();
+            const tur = (els.fieldTur ? els.fieldTur.value : "").trim();
+            const durum = (els.fieldDurum ? els.fieldDurum.value : "").trim();
+            const basinc = (els.fieldBasinc ? els.fieldBasinc.value : "").trim();
+            const marka = (els.fieldMarka ? els.fieldMarka.value : "").trim();
+            const aciklama = (els.fieldAciklama ? els.fieldAciklama.value : "").trim();
+
+            if (!bolge || !konum || !adres || !tur || !durum || !basinc || !marka || selectedPersonelList.length === 0) {
+              showAlert("Lütfen tüm zorunlu alanları doldurun ve en az bir personel seçin.", "warn");
+              return;
+            }
+
+            const siraNo = editingOriginalSiraNo
+              ? (els.fieldSiraNo ? els.fieldSiraNo.value.trim() : editingOriginalSiraNo)
+              : computeNextSiraNo(bolge);
+
+            const timestampNow = formatDateTimeTR(new Date());
+            const recordPayload = {
+              "SIRA NO": siraNo,
+              "KONUM": konum,
+              "ADRES": adres,
+              "BÖLGE": bolge,
+              "TÜR": tur,
+              "DURUM": durum,
+              "BASINC": basinc,
+              "PERSONEL": selectedPersonelList.join(", "),
+              "AÇIKLAMA": aciklama,
+              "MARKA": marka,
+              "SAAT/TARİH": timestampNow
+            };
+
+            const finishSave = async verifiedPass => {
+              if (editingOriginalSiraNo) {
+                try {
+                  const resp = await postToGoogleSheet({
+                    action: "update",
+                    originalSiraNo: editingOriginalSiraNo,
+                    record: recordPayload,
+                    password: verifiedPass
+                  });
+                  if (Array.isArray(resp.records)) {
+                    records = resp.records;
+                  } else {
+                    records = records.map(r =>
+                      String(r["SIRA NO"]) === String(editingOriginalSiraNo) ? recordPayload : r
+                    );
+                  }
+                  resetFormToNew();
+                  refreshUI();
+                  showAlert(`${siraNo} kaydı güncellendi (${timestampNow}).`, "success");
+                } catch (err) {
+                  records = records.map(r =>
+                    String(r["SIRA NO"]) === String(editingOriginalSiraNo) ? recordPayload : r
+                  );
+                  resetFormToNew();
+                  refreshUI();
+                  showAlert(`Kayıt güncellendi (Sheet senkron notu: ${err.message}).`, "warn");
+                }
+              } else {
+                try {
+                  const resp = await postToGoogleSheet({
+                    action: "create",
+                    record: recordPayload
+                  });
+                  if (Array.isArray(resp.records)) {
+                    records = resp.records;
+                  } else {
+                    records.push(resp.record || recordPayload);
+                  }
+                  resetFormToNew();
+                  refreshUI();
+                  showAlert(`Yeni kayıt eklendi: ${siraNo} (${timestampNow}).`, "success");
+                } catch (err) {
+                  records.push(recordPayload);
+                  resetFormToNew();
+                  refreshUI();
+                  showAlert(`Kayıt eklendi (Sheet senkron notu: ${err.message}).`, "warn");
+                }
+              }
+            };
+
+            if (editingOriginalSiraNo) {
+              openPasswordModal(
+                "Değişikliği Kaydet",
+                "Düzenlenen kaydı Google Sheet'e kaydetmek için şifreyi girin.",
+                finishSave
+              );
+            } else {
+              await finishSave("");
+            }
+          });
+        }
+
+        // Arama ve Filtreler
+        [els.filterSearch, els.filterBolge, els.filterTur, els.filterDurum, els.filterPersonel].forEach(el => {
+          if (!el) return;
+          el.addEventListener("input", refreshUI);
+          el.addEventListener("change", refreshUI);
         });
 
-        const ws = XLSX.utils.json_to_sheet(sheetData, { header: headers });
-        const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, "Hidrant_Kayitlari");
-        XLSX.writeFile(wb, `AOSB_Hidrant_Kayitlari_${formatNowDateTime().replace(/[:\s.]/g, "_")}.xlsx`);
-        showToast("Excel dosyası başarıyla indirildi.", "success");
-      } catch (err) {
-        showToast(`Excel çıktısı alınamadı: ${err.message || err}`, "error");
+        if (els.btnResetFilters) {
+          els.btnResetFilters.addEventListener("click", () => {
+            if (els.filterSearch) els.filterSearch.value = "";
+            if (els.filterBolge) els.filterBolge.value = "";
+            if (els.filterTur) els.filterTur.value = "";
+            if (els.filterDurum) els.filterDurum.value = "";
+            if (els.filterPersonel) els.filterPersonel.value = "";
+            refreshUI();
+          });
+        }
+
+        // PDF ve Excel (Şifre korumalı)
+        if (els.btnExportPdf) {
+          els.btnExportPdf.addEventListener("click", () => {
+            openPasswordModal(
+              "PDF Çıktı Yetkisi",
+              "PDF / Yazdır çıktısı almak için şifreyi girin.",
+              () => {
+                closePasswordModal();
+                setTimeout(() => window.print(), 80);
+              }
+            );
+          });
+        }
+
+        if (els.btnExportExcel) {
+          els.btnExportExcel.addEventListener("click", () => {
+            openPasswordModal(
+              "Excel Çıktı Yetkisi",
+              "Excel (CSV) çıktısı almak için şifreyi girin.",
+              () => {
+                exportToExcelCsv();
+              }
+            );
+          });
+        }
+
+        // Şifre Modal Butonları
+        if (els.btnCancelPassword) {
+          els.btnCancelPassword.addEventListener("click", closePasswordModal);
+        }
+
+        if (els.btnConfirmPassword) {
+          els.btnConfirmPassword.addEventListener("click", async () => {
+            const val = els.adminPasswordInput ? els.adminPasswordInput.value : "";
+            const isValid = await verifyPasswordRemoteOrLocal(val);
+            if (!isValid) {
+              if (els.passwordErrorText) els.passwordErrorText.classList.remove("hidden");
+              return;
+            }
+            const cb = pendingPasswordAction;
+            closePasswordModal();
+            if (typeof cb === "function") {
+              await cb(val);
+            }
+          });
+        }
+
+        if (els.adminPasswordInput) {
+          els.adminPasswordInput.addEventListener("keydown", e => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              if (els.btnConfirmPassword) els.btnConfirmPassword.click();
+            }
+          });
+        }
       }
-    }
 
-    /**
-     * PDF çıktısı alır (Türkçe karakter uyumlu transliteration ile düzgün tablo oluşturur)
-     */
-    function trSafe(str) {
-      return String(str || "")
-        .replace(/ğ/g, "g").replace(/Ğ/g, "G")
-        .replace(/ü/g, "u").replace(/Ü/g, "U")
-        .replace(/ş/g, "s").replace(/Ş/g, "S")
-        .replace(/ı/g, "i").replace(/İ/g, "I")
-        .replace(/ö/g, "o").replace(/Ö/g, "O")
-        .replace(/ç/g, "c").replace(/Ç/g, "C");
-    }
-
-    function exportRecordsToPdf() {
-      try {
-        const { jsPDF } = window.jspdf;
-        const doc = new jsPDF({ orientation: "landscape", unit: "pt", format: "a4" });
-
-        doc.setFontSize(13);
-        doc.text(trSafe("AOSB HIDRANT KONTROL TAKIP EKRANI - MURAT ORTAC"), 36, 36);
-        doc.setFontSize(9);
-        doc.text(trSafe(`Olusturulma Tarihi: ${formatNowDateTime()}`), 36, 52);
-
-        const headers = [
-          "SIRA NO", "KONUM", "ADRES", "BOLGE", "TUR",
-          "DURUM", "BASINC", "PERSONEL", "ACIKLAMA", "MARKA", "SAAT/TARIH"
-        ].map(trSafe);
-
-        const bodyRows = getFilteredRecords().map(r => [
-          r["SIRA NO"],
-          r["KONUM"],
-          r["ADRES"],
-          r["BÖLGE"],
-          r["TÜR"],
-          r["DURUM"],
-          r["BASINC"],
-          r["PERSONEL"],
-          r["AÇIKLAMA"],
-          r["MARKA"],
-          r["SAAT/TARİH"]
-        ].map(trSafe));
-
-        doc.autoTable({
-          head: [headers],
-          body: bodyRows,
-          startY: 64,
-          styles: { fontSize: 7.5, cellPadding: 4 },
-          headStyles: { fillColor: [30, 41, 59], textColor: 255 }
-        });
-
-        doc.save(`AOSB_Hidrant_Rapor_${formatNowDateTime().replace(/[:\s.]/g, "_")}.pdf`);
-        showToast("PDF raporu başarıyla oluşturuldu.", "success");
-      } catch (err) {
-        showToast(`PDF çıktısı alınamadı: ${err.message || err}`, "error");
-      }
-    }
-
-    /**
-     * HTML kaçış yardımcıları
-     */
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
-
-    function escapeAttr(str) {
-      return String(str || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
-    }
-
-    /**
-     * Olay Dinleyicileri
-     */
-    function bindEvents() {
-      els.btnCloseToast.addEventListener("click", hideToast);
-
-      // Bölge seçildiğinde otomatik SIRA NO üretimi
-      els.fBolge.addEventListener("change", () => {
-        const isEditing = Boolean(els.editingOriginalSiraNo.value);
-        if (!isEditing) {
-          els.fSiraNo.value = computeNextSiraNo(els.fBolge.value);
+      // Uygulama Başlatma
+      window.addEventListener("DOMContentLoaded", async () => {
+        if (els.filterSearch) {
+          els.filterSearch.value = "";
         }
+        populateSelectOptions();
+        bindEvents();
+        initMap();
+        updateClockDisplay();
+        setInterval(updateClockDisplay, 15000);
+        await syncFromGoogleSheet(false);
       });
-
-      // Konum butonları
-      els.btnGetLocation.addEventListener("click", () => fetchCurrentLocation(true));
-      els.btnMapMyLocation.addEventListener("click", () => fetchCurrentLocation(true));
-      els.btnClearRoute.addEventListener("click", () => clearRouteLine(true));
-
-      // Çoklu personel açılır menüsü
-      els.btnPersonelDropdown.addEventListener("click", e => {
-        e.stopPropagation();
-        els.personelDropdownMenu.classList.toggle("hidden");
-      });
-      document.addEventListener("click", e => {
-        if (!document.getElementById("personelMultiWrapper").contains(e.target)) {
-          els.personelDropdownMenu.classList.add("hidden");
-        }
-      });
-
-      // Form gönderme ve düzenleme iptali
-      els.form.addEventListener("submit", handleFormSubmit);
-      els.btnCancelEdit.addEventListener("click", () => {
-        resetFormToCreate();
-        showToast("Düzenleme iptal edildi.", "info");
-      });
-
-      // Filtre ve arama
-      [els.filterSearch, els.filterBolge, els.filterTur, els.filterDurum, els.filterBasinc, els.filterPersonel].forEach(el => {
-        el.addEventListener("input", refreshUI);
-        el.addEventListener("change", refreshUI);
-      });
-
-      els.btnResetFilters.addEventListener("click", () => {
-        els.filterSearch.value = "";
-        els.filterBolge.value = "";
-        els.filterTur.value = "";
-        els.filterDurum.value = "";
-        els.filterBasinc.value = "";
-        els.filterPersonel.value = "";
-        refreshUI();
-      });
-
-      // Yenile & PDF & Excel (Şifre korumalı)
-      els.btnRefresh.addEventListener("click", () => syncFromGoogleSheet(true));
-
-      els.btnExportPdf.addEventListener("click", () => {
-        openPasswordModal(
-          "pdf",
-          null,
-          "PDF Çıktısı İçin Şifre Doğrulama",
-          "PDF raporu indirmek için yetkili şifresini giriniz."
-        );
-      });
-
-      els.btnExportExcel.addEventListener("click", () => {
-        openPasswordModal(
-          "excel",
-          null,
-          "Excel Çıktısı İçin Şifre Doğrulama",
-          "Excel (.xlsx) dosyasını indirmek için yetkili şifresini giriniz."
-        );
-      });
-
-      // Ayarlar modalı
-      els.btnOpenSettings.addEventListener("click", () => {
-        els.scriptUrlInput.value = getScriptUrl();
-        els.settingsModal.classList.remove("hidden");
-      });
-      els.btnCloseSettings.addEventListener("click", () => {
-        els.settingsModal.classList.add("hidden");
-      });
-      els.btnSaveScriptUrl.addEventListener("click", async () => {
-        const urlVal = els.scriptUrlInput.value.trim();
-        if (!urlVal) {
-          showToast("Lütfen geçerli bir Web App URL'si girin.", "warning");
-          return;
-        }
-        localStorage.setItem(STORAGE_URL_KEY, urlVal);
-        els.settingsModal.classList.add("hidden");
-        await syncFromGoogleSheet(true);
-      });
-      els.btnClearScriptUrl.addEventListener("click", async () => {
-        localStorage.setItem(STORAGE_URL_KEY, "");
-        els.scriptUrlInput.value = "";
-        els.settingsModal.classList.add("hidden");
-        await syncFromGoogleSheet(true);
-        showToast("Demo moduna dönüldü.", "info");
-      });
-
-      // Şifre modalı Enter tuşu ve butonları
-      els.btnConfirmPassword.addEventListener("click", handlePasswordConfirm);
-      els.btnCancelPassword.addEventListener("click", closePasswordModal);
-      els.btnClosePasswordModal.addEventListener("click", closePasswordModal);
-      els.authPasswordInput.addEventListener("keydown", e => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          handlePasswordConfirm();
-        }
-      });
-    }
-
-    // Uygulama Başlatma
-    window.addEventListener("DOMContentLoaded", async () => {
-      initMap();
-      populateSelectOptions();
-      bindEvents();
-      updateLiveClock();
-      setInterval(updateLiveClock, 15000);
-      await syncFromGoogleSheet(false);
-    });
+    })();
   </script>
 </body>
 </html>
