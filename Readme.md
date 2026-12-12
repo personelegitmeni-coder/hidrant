@@ -389,7 +389,7 @@
     const DEFAULT_TANIMLAR = {
       TUR: ["Hidrant", "Acil Dolum İtasyonu"],
       DURUM: ["Faal", "Gayrifaal", "Peyzaj", "Bakım gerekli"],
-      BASINC: ["YETERLİ", "YETERSİZ", "BASINÇ YOK", "ÖLÇÜM YAPILAMADI"],
+      BASINC: ["8 bar", "7 bar", "6 bar", "5 bar"],
       PERSONEL: [
         "Murat ORTAÇ", "Oğuzhan KARAPINAR", "Mehmet AŞICI", "Muhammet GÜL",
         "Can BUZDAĞ", "Veysi GÜLSÜN", "Berkay KESKİN", "Ferhat DOĞAN", "Ramazan BAYTEKİN"
