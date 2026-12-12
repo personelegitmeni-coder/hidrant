@@ -267,9 +267,10 @@
       <div id="map"></div>
       <div class="legend">
         <span><i class="dot" style="background:#16a34a"></i>Faal</span>
-        <span><i class="dot" style="background:#dc2626"></i>Gayrifaal</span>
+        <span><i class="dot" style="background:#dc2626"></i>Gayrifaal / Kırık</span>
         <span><i class="dot" style="background:#d97706"></i>Peyzaj</span>
         <span><i class="dot" style="background:#2563eb"></i>Bakım gerekli</span>
+        <span><i class="dot" style="background:#64748b"></i>Kontrol edilemedi</span>
       </div>
     </div>
 
@@ -373,8 +374,8 @@
 
     const DEFAULT_TANIMLAR = {
       TUR: ["Hidrant", "Acil Dolum İtasyonu"],
-      DURUM: ["Faal", "Gayrifaal", "Peyzaj", "Bakım gerekli"],
-      BASINC: ["Basınç yeterli", "Basınç düşük", "Su yok", "7 bar", "6 bar", "5 bar", "4 bar"],
+      DURUM: ["Faal", "Gayrifaal", "Peyzaj", "Bakım gerekli", "Kontrol edilemedi", "Kırık"],
+      BASINC: ["Basınç yeterli", "Basınç düşük", "Su yok", "7 bar", "6 bar", "5 bar", "4 bar", "Ölçüm yapılamadı"],
       PERSONEL: [
         "Murat ORTAÇ", "Oğuzhan KARAPINAR", "Mehmet AŞICI", "Muhammet GÜL",
         "Can BUZDAĞ", "Veysi GÜLSÜN", "Berkay KESKİN", "Ferhat DOĞAN", "Ramazan BAYTEKİN"
@@ -407,10 +408,11 @@
 
     function getStatusColor(durum) {
       const d = trNormalize(durum);
-      if (d.includes("gayrifaal")) return "#dc2626";
+      if (d.includes("gayrifaal") || d.includes("kırık") || d.includes("kirik")) return "#dc2626";
       if (d.includes("faal")) return "#16a34a";
       if (d.includes("peyzaj")) return "#d97706";
       if (d.includes("bakım") || d.includes("bakim")) return "#2563eb";
+      if (d.includes("kontrol edilemedi")) return "#64748b";
       return "#475569";
     }
 
